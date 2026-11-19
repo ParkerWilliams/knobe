@@ -1,0 +1,4 @@
+model_key,tuning_status,family,experiment,qkey,n_items,r,mean_diff
+jev-1.14-native,finetuned,jev,foundations,blame,152,-0.5883556421352091,-3.4806250000000003
+jev-1.14-native,finetuned,jev,foundations,intentionality,152,0.9658859346048811,0.12631578947368413
+jev-1.14-native,finetuned,jev,foundations,praise,152,-0.8215188777174097,5.381743421052632
