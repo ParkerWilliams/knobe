@@ -131,7 +131,7 @@ Yes, for one more gated step. The behavioral effect is robust, and the mechanism
 **Against, or at least risky**
 
 - **The readout may not track the behavior.** If token-probability scoring does not reproduce the intentionality effect, internal results cannot be tied to it. The fallback is scoring generated answers, which is slower, or the reworded question that asks for a number explicitly, which helped Llama.
-- **"General" might mean "response bias."** A model might simply rate anything more strongly when the content is bad. That would not be a Knobe mechanism. Separating the two needs a control question where valence should not matter, such as "Did the agent know this would happen?" Our stimuli do not have one yet.
+- **The intentionality shift may not be specific to intentionality.** A crude response bias (bigger numbers for bad content) is largely ruled out already: praise goes down for bad outcomes while blame and intentionality go up. Still open is whether bad outcomes raise every agency judgment (knowledge, control, causation) rather than intentionality alone. A knowledge question the vignette answers identically in both versions ("Did the agent know this would happen?") would show this. No shift on knowledge with a shift on intentionality is the clean Knobe result, and it gives the mechanism work a question the internal signal should not affect. A shift on both is ambiguous: people show an epistemic side-effect effect too (Beebe & Buckwalter, 2010). This is a cheap optional add-on, not a gate.
 - **The pretrained arm may be unmeasurable.** If pretrained models cannot answer validly, the tuning half of the story stays open. That half is Raimondi's core claim.
 - **Some effects are small.** Llama's +0.69 leaves less signal to trace inside the model.
 
@@ -150,8 +150,8 @@ The critical path is the pilot on the six study models. Everything after step 4 
 | # | Step | Owner | Blocked on |
 | --- | --- | --- | --- |
 | 1 | Decide the reversed-wording treatment (recommended: normal wordings primary for intentionality) | Mer | — |
-| 2 | Decide whether to add a valence-neutral control question (e.g. "Did the agent know this would happen?") to the pilot items, to separate a Knobe signal from a response bias | Mer | — |
-| 3 | Write the analysis plan with predictions, including "general, not moral" and the decision rule above | Mer, with Claude | 1, 2 |
+| 2 | Optional, if cheap: add a knowledge question ("Did the agent know this would happen?") to the pilot items, as a control for the mechanism work. Not a gate | Mer | — |
+| 3 | Write the analysis plan with predictions, including "general, not moral" and the decision rule above | Mer, with Claude | 1 |
 | 4 | Restore cluster access (AWS SSO login, blocked since 2026-10-22). Run the pilot on all six models (`docs/PILOT.md`, about 1.2–3 h GPU). In the same session, run `pytest -m gpu` and the readout check (one forward pass per prompt) | Parker | cluster access; GPU spend is Parker's call |
 | 5 | Pilot checks, go/no-go, readout validation analysis; report against the decision rule | Claude | 4 |
 | 6 | Apply the decision rule: mechanism plan, re-scope, or behavioral write-up | Mer | 5 |
