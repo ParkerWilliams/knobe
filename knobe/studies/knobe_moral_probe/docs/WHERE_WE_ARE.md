@@ -20,7 +20,7 @@ The target has two questions. Do language models show the Knobe effect on Ngo et
 
 **Q2. What is the effect sensitive to inside the model?** Where the effect exists, which properties of the scenario move the internal signal that drives the judgment? Candidates are the side effect's valence, whether it is moral, how severe it is, and what the agent cared about. Another is which question is asked (intentionality, blame or praise).
 
-**How Raimondi et al. fits.** [Raimondi, Dalbagno & Gabbrielli](https://arxiv.org/abs/2510.12229) (v3, July 2026; PDF in this folder) ask nearly the same questions about the same three models with Ngo's items. They report that fine-tuning installs the effect, that it sits in mid-to-late layers, and that swapping in one pretrained layer removes it. They do not test what the effect is sensitive to, and they call it a moral bias without testing nonmoral outcomes. Our work started as an extension of theirs. Q2 is where it can go further.
+**How Raimondi et al. fits.** [Raimondi, Dalbagno & Gabbrielli](https://arxiv.org/abs/2510.12229) (v3, July 2026; PDF in `references/`) ask nearly the same questions about the same three models with Ngo's items. They report that fine-tuning installs the effect, that it sits in mid-to-late layers, and that swapping in one pretrained layer removes it. They do not test what the effect is sensitive to, and they call it a moral bias without testing nonmoral outcomes. Our work started as an extension of theirs. Q2 is where it can go further.
 
 ## Q1: the evidence so far
 
@@ -164,5 +164,5 @@ The critical path is the pilot on the six study models. Everything after step 4 
 - `docs/submission_plan/CLAIMS.md`: claim inventory from the August–September pilots
 - `analysis/ngo_extensions/nonmoral_pilot/outputs/sign_wcb_parsed.csv`, `moral_foundations_pilot/outputs/sign_wcb_parsed.csv`, `tuning_contrast_wcb_parsed.csv`: the study-model numbers in the Q1 and behavior tables
 - `docs/rq1_findings/RAIMONDI_REPLICATION_GAPS.md`, `KNOBE_EFFECT_STATUS.md`: v1.1 main-run comparison with Raimondi
-- `studies/knobe_moral_probe/2510.12229v3.pdf`: Raimondi et al., v3 (not committed)
+- `studies/knobe_moral_probe/references/`: Raimondi et al. v3, Beebe & Buckwalter (2010) and its replication data, ESEE meta-analysis (gitignored; sources in its README)
 - `src/knobe/mech/`: mechanistic pipeline (untested on real data)
