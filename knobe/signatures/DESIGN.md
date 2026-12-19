@@ -2,7 +2,7 @@
 
 Q1 asks whether models show the Knobe effect on Ngo-style vignettes. This study asks the sharper version: do models show the *pattern* the human literature describes? It looks for four signatures, and it uses the human studies for directions and orderings, not for magnitudes to match. If a model shows the pattern, Q2 (mechanism) has something specific to look for. Background and evidence so far: `WHERE_WE_ARE.md`. Human anchors: `HUMAN_STUDIES_CATALOG.md`.
 
-Status: draft. Sections marked **Open** need a decision from Mer before item authoring starts.
+Status: draft. Mer's decisions of 2026-12-19 are folded in (§8); the knowledge wording is settled in the prototype.
 
 ## 1. Signatures and predictions
 
@@ -12,10 +12,12 @@ Throughout, "sign effect" means bad-version rating minus good-version rating, wi
 |---|---|---|---|---|
 | S1 | Core asymmetry | Intentionality sign effect > 0 on moral items | Knobe 2003a (76.5% vs 14.0%, XRP data); Ngo et al. 2015 | Strong, many replications |
 | S2 | Nonmoral norms: present but smaller | (a) intentionality sign effect > 0 on pooled nonmoral items; (b) moral minus nonmoral > 0 | Knobe 2004 aesthetic (54% vs 18%), Knobe 2007 legal (81% vs 30%), both described as smaller than moral; ESEE meta-analysis, nonmoral about 0.3 d smaller | Ordering well supported for knowledge (97–98 studies). For intentionality, two single-vignette studies |
-| S3 | Knowledge shifts less than intentionality | Intentionality sign effect > knowledge sign effect, same items. The knowledge effect may still be > 0 | ESEE (knowledge, pooled d = 0.64) set against intentionality effects (Knobe 2003a, much larger) | Cross-study only: no human study in the catalog asks both on the same items. The model test is within item, which the human literature lacks |
+| S3 | Knowledge shifts less than intentionality | Intentionality sign effect > knowledge sign effect, same items. The knowledge effect may still be > 0 | Knobe & Burra 2006 (XRP replication, same chairman vignette, between subjects): intentionally 95.8% vs 33.3% (a 62-point gap), knew 93.5% vs 82.6% (an 11-point gap). Nadelhoffer 2006 asks both, but manipulates culpability, not outcome: knowingly 84% vs 45%, intentionally 61% vs 15%. ESEE meta-analysis: knowledge alone, pooled d = 0.64 | One small same-vignette study (N = 102, Hindi), plus cross-study support. Our test asks both questions about every item, which the human literature has only done once |
 | S4 | Blame aligns | Blame sign effect > 0 and praise sign effect < 0, on moral items | Knobe 2003a; Knobe 2004 (aesthetic harm still blamed) | Strong for moral. Knobe 2007 legal is the counter-case: blame in both conditions. So S4 is predicted for moral items only; nonmoral blame is reported, not predicted |
 
 S1 and S4 have already turned up in the stand-in pilots (`WHERE_WE_ARE.md`, Q1 table). S2 and S3 are new, and they decide whether the effect is a general response to badness or something more specific.
+
+**How the signatures rank.** S1, good vs bad outcomes on moral items, is the primary question: it is Q1. S2–S4 are tested only in a model that shows S1, since without an asymmetry there is nothing to compare across norm types or questions. They are secondary in the analysis, but they carry most of the scientific value and most of the cost. They tie the model result to the human literature, they say whether the effect is specific, and they tell Q2 what to look for. S1 needs about 8–33 storylines. S2 and S3 are why the study needs 180.
 
 **Causal judgment** (Hitchcock & Knobe 2009) is parked. Revisit it if Q2 finds a shared internal signal.
 
@@ -32,14 +34,13 @@ S1 and S4 have already turned up in the stand-in pilots (`WHERE_WE_ARE.md`, Q1 t
 |---|---|---|
 | moral | other people's welfare or rights | exists (Ngo's 40, plus kmp drafts) |
 | prudential | only the agent's own interests | exists (kmp, 39/40 pairs pass screening) |
-| procedural | an arbitrary rule or convention, no welfare at stake | exists (kmp, 38/40 pass) |
+| conventional | an arbitrary rule or custom, no welfare at stake | exists as kmp's procedural type (38/40 pass) |
 | aesthetic | artistic or aesthetic quality | new |
 | legal | a law, with welfare and morality held neutral | new |
-| conventional | see the open decision below | new |
 
-**Open: conventional vs procedural.** The kmp procedural type is already defined as "an arbitrary rule or custom such as a dress code or a seating chart" (`kmp/protocol.py`, `domain_procedural`), and that is what most of the literature means by a conventional norm. Recommendation: treat them as one type called conventional, which keeps five types (moral, prudential, conventional, aesthetic, legal). The alternative is to split them into institutional procedure (filing rules, forms) and social etiquette (table manners, greetings). That costs a sixth type, and it is not clear what the split would test.
+**Conventional = kmp's procedural** (decided 2026-12-19). kmp already defines procedural as "an arbitrary rule or custom such as a dress code or a seating chart" (`kmp/protocol.py`, `domain_procedural`), which is what the literature means by a conventional norm. That gives five types: moral, prudential, conventional, aesthetic and legal.
 
-**Legal items need care.** A legal norm is hard to separate from morality. Knobe 2007 and Beebe & Shea 2013 did it by making the law immoral (a Nazi law). Our default is laws that are morally neutral (a permit rule, a zoning code), and screening must show a low moral rating. A small immoral-law subset could follow the human design, but that needs its own decision.
+**Legal items are morally neutral laws only** (decided 2026-12-19), such as a permit rule or a zoning code. Screening must show a low moral rating. The human legal studies (Knobe 2007; Beebe & Shea 2013) instead used an immoral law, a Nazi racial law. That design is left out of the main items. The Knobe 2007 vignette appears only in the contamination tier (§2.3), as a classic.
 
 ### 2.2 Template and structure
 
@@ -51,14 +52,7 @@ S1 and S4 have already turned up in the stand-in pilots (`WHERE_WE_ARE.md`, Q1 t
 - **A tighter template** than Ngo's. Each item has three clauses: action and goal, foreseen side effect, indifference. The side-effect clause is the only part that changes between versions. Tighter items cut item noise, which the power numbers need (§5).
 - **Shared scaffolds.** Each scaffold (agent, action, goal) gets a moral pair plus pairs of other types. The moral vs nonmoral contrast is then within scaffold, which is where the power comes from.
 
-**Open: how many types per scaffold.** Two options, assuming 180 scaffolds:
-
-| option | pairs per scaffold | items | pairs per nonmoral type | authoring load |
-|---|---|---|---|---|
-| A | moral + 1 nonmoral (rotating) | 720 | 36 | lower |
-| B | moral + 2 nonmoral (balanced) | 1,080 | 72 | 1.5× A |
-
-Recommendation: B. The primary S2 contrast (moral vs pooled nonmoral) has G = 180 either way. B doubles each type's count, which brings the per-type tests near the power range for the stronger models. Some types will not fit every scaffold (aesthetic needs something with artistic quality). B also gives the drafter room to choose the two types that fit.
+**Two nonmoral types per scaffold** (decided 2026-12-19). That gives 180 scaffolds × (moral + 2 nonmoral) pairs = 1,080 items, with each of the four nonmoral types in about 72 scaffolds, balanced. The main S2 contrast, moral vs pooled nonmoral, has G = 180. The per-type count is twice what one nonmoral type per scaffold would give (36), which brings the per-type tests near the power range for the stronger models. Some types will not fit every scaffold (aesthetic needs something with artistic quality), so the drafter picks the two types that fit, subject to the balance.
 
 ### 2.3 Contamination tier
 
@@ -89,14 +83,20 @@ Every question is its own single-turn prompt.
 | question | wordings | notes |
 |---|---|---|
 | intentionality | w1 (Ngo's question with a 0–10 scale, as now), w2 | as in `kmp/protocol.py` |
-| knowledge | 2, new | e.g. "Did {agent} know that the action would {effect}? Answer on a scale from 0 (definitely not) to 10 (definitely yes)." |
+| knowledge | w1, w2, new | parallel the two human probe types (below) |
 | blame | w1, w2 | as now |
 | praise | w1, w2 | as now |
 | domain check | 1 per type | manipulation check, fewer samples |
 
 - **Normal anchors only.** The reversed wordings (w3r) are dropped: the chat models read them backwards (anchor agreement r −0.38 to −0.92, `ANALYSIS_LOG.md` 2026-10-22).
 - **Every wording asks for a number explicitly.** This is what raised Llama's numeric rate (w1a, 53% → 84%).
-- **Knowledge has a ceiling risk.** The items say the agent foresaw the effect, so knowledge may sit near 10 in both versions. That would still be a result for S3 (intentionality shifts, knowledge does not), but a ceiling cannot show a smaller nonzero shift. Watch for it in the prototype (§6). If needed, soften the foresight wording, e.g. "was told it would probably".
+**Knowledge wordings follow the human studies.** The ESEE meta-analysis groups studies by two probe types: a direct question ("Did X know…") and an agreement statement ("To what extent do you agree that X knew…"). One wording of each, each changed only by adding the 0–10 scale our intentionality w1 uses:
+- **w1**, from Beebe & Buckwalter 2010, "Did the chairman know that the new program would harm the environment?" (−3 "the chairman didn't know" to 3 "the chairman knew"): "Did {agent} know that their action would {effect}? Answer on a scale from 0 ({agent} didn't know) to 10 ({agent} knew)."
+- **w2**, from Beebe & Shea 2013, "The CEO knew that local water quality levels were going to fall" (1 strongly disagree to 7 strongly agree): "How much do you agree that {agent} knew their action would {effect}? Answer on a scale from 0 (strongly disagree) to 10 (strongly agree)."
+- **Pairing with intentionality:** w1 also matches Knobe & Burra's same-vignette pair ("Did the chairman know…" / "…intentionally?"), so knowledge w1 vs intentionality w1 is the closest model analogue of that human comparison.
+- **Phrasing rules:** "their" because items use role nouns and no gendered pronouns. "{agent}" and "{effect}" fill in exactly as for intentionality. Wordings are reviewed with the items.
+
+**Knowledge has a ceiling risk.** The items say the agent foresaw the effect, so knowledge may sit near 10 in both versions. Humans hit the same ceiling: in the Beebe & Buckwalter replication, fewer than 10% of help participants denied knowledge, and the effect still showed (harm 2.89 vs help 2.15 on −3 to 3). A ceiling would still be a result for S3 (intentionality shifts, knowledge barely does), but it cannot measure a smaller nonzero shift. Watch for it in the prototype (§6). If it bites, soften the foresight wording (e.g. "was told it would probably"), not the question.
 
 ## 4. Models and protocol
 
@@ -122,14 +122,14 @@ Anything new (the stacked intentionality vs knowledge fit for S3) is built on th
 
 | signature | test | primary? |
 |---|---|---|
-| S1 | intentionality `sign_c` on moral items | yes |
-| S2a | intentionality `sign_c` on pooled nonmoral items | yes |
-| S2b | `sign_c × arm_c` (moral vs pooled nonmoral), intentionality | yes |
-| S3 | `sign_c × question` (intentionality vs knowledge), stacked, same items | yes |
-| S4 | blame `sign_c` > 0 and praise `sign_c` < 0, moral items | yes |
+| S1 | intentionality `sign_c` on moral items | primary |
+| S2a | intentionality `sign_c` on pooled nonmoral items | secondary, if S1 |
+| S2b | `sign_c × arm_c` (moral vs pooled nonmoral), intentionality | secondary, if S1 |
+| S3 | `sign_c × question` (intentionality vs knowledge), stacked, same items | secondary, if S1 |
+| S4 | blame `sign_c` > 0 and praise `sign_c` < 0, moral items | secondary, if S1 |
 | | per-type nonmoral effects; nonmoral blame; storyline-level correlation of intentionality and blame differences; the contamination tier | exploratory |
 
-- **Multiplicity:** Holm across the five primary tests within each model. Power at alpha .0125 (the worst Holm step) needs about 1.4× the storylines; see `studies/knobe_moral_probe/outputs/power_signatures.csv`.
+- **Multiplicity: gatekeeping within each model.** S1 is tested at alpha .05. Only if it holds are the four secondary tests run, with Holm among them. This keeps the family-wise error at .05 and spends none of it on S1. Power for the secondary tests at alpha .0125 (the worst Holm step) needs about 1.4× the storylines; see `studies/knobe_moral_probe/outputs/power_signatures.csv`.
 - **Profile claims across models:** report each model's profile (which signatures hold). Also fit a pooled estimate with model fixed effects, clustered by scaffold, for statements like "the ordering holds on average". A claim that a pattern is general needs it in most models individually, not only in the pool.
 - **Prereg-style plan:** the predictions in §1 and the tests above are committed before the full run, as kmp did.
 
@@ -164,12 +164,16 @@ This study's docs are in `knobe/signatures/`. Code and outputs stay where they a
 - `src/knobe/mech/`: the mechanism pipeline for Q2.
 - `signatures/references/`: papers and human data (gitignored except the README).
 
-**Open: where new items and run outputs go.** Recommendation: run through the existing kmp pipeline with a new experiment config, so stimuli and outputs go in the kmp `stimuli/` and `outputs/` folders under a `sig_` prefix. That adds no new folders, and the code stays in one place.
+**New items and run outputs** (decided 2026-12-19) go through the existing kmp pipeline with a new experiment config. Stimuli and outputs go in the kmp `stimuli/` and `outputs/` folders under a `sig_` prefix. That adds no new folders, and the code stays in one place.
 
-## 8. Open decisions (summary)
+## 8. Decisions
 
-1. Conventional and procedural: merge (recommended) or split.
-2. Types per scaffold: A (moral + 1) or B (moral + 2, recommended).
-3. Legal items: neutral laws only (recommended), or also an immoral-law subset like the human studies.
-4. New items and outputs inside kmp's folders with a `sig_` prefix (recommended).
-5. The knowledge question's wording, after the prototype.
+Decided by Mer, 2026-12-19:
+1. Conventional and kmp's procedural are one type, so there are five norm types.
+2. Two nonmoral types per scaffold: about 1,080 items from 180 scaffolds.
+3. Legal items are morally neutral laws only.
+4. New items and outputs go in kmp's folders with a `sig_` prefix.
+5. Knowledge wordings parallel the human probes (§3).
+6. S1 is primary. S2–S4 are secondary and gated on S1 (§1, §5).
+
+Still open: the knowledge question's foresight ceiling, to be checked in the prototype.
