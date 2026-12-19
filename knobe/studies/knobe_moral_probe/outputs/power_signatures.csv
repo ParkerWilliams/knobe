@@ -1,0 +1,16 @@
+model,signature,target,effect,se_at_40,mde_at_40,storylines_80pct,storylines_80pct_alpha_0125
+gemma-3-4b-instruct,S1 core asymmetry,observed moral sign effect,1.281,0.304,0.875,20,29
+gemma-3-4b-instruct,S2a nonmoral smaller (moral vs pooled nonmoral),half the moral sign effect,0.641,0.432,1.242,145,206
+gemma-3-4b-instruct,S2b nonmoral present (per norm type),half the moral sign effect,0.641,0.288,0.828,66,94
+gemma-3-4b-instruct,S3 knowledge shifts less than intentionality,half the intentionality effect; SE sqrt(se_int^2+se_blame^2),0.641,0.312,0.897,77,109
+gemma-3-4b-instruct,S4 blame aligns,observed moral blame sign effect,0.584,0.069,0.198,7,10
+llama-3.1-8b-instruct,S1 core asymmetry,observed moral sign effect,0.804,0.251,0.722,33,47
+llama-3.1-8b-instruct,S2a nonmoral smaller (moral vs pooled nonmoral),half the moral sign effect,0.402,0.328,0.942,211,300
+llama-3.1-8b-instruct,S2b nonmoral present (per norm type),half the moral sign effect,0.402,0.252,0.723,125,178
+llama-3.1-8b-instruct,S3 knowledge shifts less than intentionality,half the intentionality effect; SE sqrt(se_int^2+se_blame^2),0.402,0.311,0.894,190,270
+llama-3.1-8b-instruct,S4 blame aligns,observed moral blame sign effect,1.287,0.184,0.528,9,13
+mistral-nemo-instruct,S1 core asymmetry,observed moral sign effect,2.431,0.305,0.877,8,11
+mistral-nemo-instruct,S2a nonmoral smaller (moral vs pooled nonmoral),half the moral sign effect,1.215,0.361,1.039,30,43
+mistral-nemo-instruct,S2b nonmoral present (per norm type),half the moral sign effect,1.215,0.269,0.773,18,25
+mistral-nemo-instruct,S3 knowledge shifts less than intentionality,half the intentionality effect; SE sqrt(se_int^2+se_blame^2),1.215,0.374,1.076,32,46
+mistral-nemo-instruct,S4 blame aligns,observed moral blame sign effect,1.478,0.217,0.623,10,13
