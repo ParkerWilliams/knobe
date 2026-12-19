@@ -37,7 +37,7 @@ Each folder holds every file in that replication's OSF component (and its child 
 | `beebe_buckwalter2010` | Beebe & Buckwalter (2010), epistemic side-effect effect | https://osf.io/n6r3b |
 | `beebe_shea2013` | Beebe & Shea (2013) | https://osf.io/k89fc |
 | `kominsky2015` | Kominsky et al. (2015), causal superseding | https://osf.io/f5svw |
-| `alicke2011` | Alicke et al. (2011), culpable control (no data posted) | https://osf.io/4yuym |
+| `alicke2011` | Alicke et al. (2011), culpable control. Data contain IP addresses and geolocation: strip before any reuse | https://osf.io/4yuym |
 
 Check on download (2026-12-19): the replication CSV reproduces the report's condition statistics. Harm: N = 246, mean 6.89, SD 0.49. Help: N = 268, mean 6.15, SD 1.50.
 
