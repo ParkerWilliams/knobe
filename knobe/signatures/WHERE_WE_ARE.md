@@ -2,7 +2,7 @@
 
 As of 2026-12-19 · Mer McFadden (drafted with Claude)
 
-This doc pulls the whole project back to its original target. It covers what we have, what we still need, and whether the target still looks worth pursuing. For the study's run-level detail see `STATUS_AND_NEXT_STEPS.md` (2026-11-19). For the full claim inventory from the August–September pilots see `docs/submission_plan/CLAIMS.md`.
+This doc pulls the whole project back to its original target. It covers what we have, what we still need, and whether the target still looks worth pursuing. For the study's run-level detail see `studies/knobe_moral_probe/docs/STATUS_AND_NEXT_STEPS.md` (2026-11-19). For the full claim inventory from the August–September pilots see `docs/submission_plan/CLAIMS.md`.
 
 ## Summary
 
@@ -164,6 +164,6 @@ The critical path is the pilot on the six study models. Everything after step 4 
 - `docs/submission_plan/CLAIMS.md`: claim inventory from the August–September pilots
 - `analysis/ngo_extensions/nonmoral_pilot/outputs/sign_wcb_parsed.csv`, `moral_foundations_pilot/outputs/sign_wcb_parsed.csv`, `tuning_contrast_wcb_parsed.csv`: the study-model numbers in the Q1 and behavior tables
 - `docs/rq1_findings/RAIMONDI_REPLICATION_GAPS.md`, `KNOBE_EFFECT_STATUS.md`: v1.1 main-run comparison with Raimondi
-- `studies/knobe_moral_probe/references/`: Raimondi et al. v3, Beebe & Buckwalter (2010) and its replication data, ESEE meta-analysis (gitignored; sources in its README)
+- `signatures/references/`: Raimondi et al. v3, Beebe & Buckwalter (2010) and its replication data, ESEE meta-analysis (gitignored; sources in its README)
 - `src/knobe/mech/`: mechanistic pipeline (untested on real data)
-- `studies/knobe_moral_probe/docs/HUMAN_STUDIES_CATALOG.md`: human studies with vignettes, results and data, for human baselines and test sets
+- `signatures/HUMAN_STUDIES_CATALOG.md`: human studies with vignettes, results and data, for human baselines and test sets

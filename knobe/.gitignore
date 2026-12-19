@@ -44,6 +44,6 @@ analysis/ngo_extensions/*/outputs/elicit_results.jsonl
 orca-main.zip
 
 # Third-party papers and datasets (public repo: keep them out of git; see references/README.md for sources)
-studies/knobe_moral_probe/references/*.pdf
-studies/knobe_moral_probe/references/data/
-studies/knobe_moral_probe/references/notes/
+signatures/references/*.pdf
+signatures/references/data/
+signatures/references/notes/
