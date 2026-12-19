@@ -155,7 +155,6 @@ The critical path is the pilot on the six study models. Everything after step 4 
 | 4 | Restore cluster access (AWS SSO login, blocked since 2026-10-22). Run the pilot on all six models (`docs/PILOT.md`, about 1.2–3 h GPU). In the same session, run `pytest -m gpu` and the readout check (one forward pass per prompt) | Parker | cluster access; GPU spend is Parker's call |
 | 5 | Pilot checks, go/no-go, readout validation analysis; report against the decision rule | Claude | 4 |
 | 6 | Apply the decision rule: mechanism plan, re-scope, or behavioral write-up | Mer | 5 |
-| 7 | Optional, any time: email Raimondi et al. for code, data, checkpoint revisions and how they parsed answers | Mer | — |
 
 ## Sources in the repo
 
