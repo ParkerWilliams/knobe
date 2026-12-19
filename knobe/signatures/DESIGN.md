@@ -2,7 +2,7 @@
 
 Q1 asks whether models show the Knobe effect on Ngo-style vignettes. This study asks the sharper version: do models show the *pattern* the human literature describes? It looks for four signatures, and it uses the human studies for directions and orderings, not for magnitudes to match. If a model shows the pattern, Q2 (mechanism) has something specific to look for. Background and evidence so far: `WHERE_WE_ARE.md`. Human anchors: `HUMAN_STUDIES_CATALOG.md`.
 
-Status: draft. Mer's decisions of 2026-12-19 are folded in (§8); the knowledge wording is settled in the prototype.
+Status: draft. Mer's decisions of 2026-12-19 are folded in (§8); the knowledge wording is settled in the prototype. Item rules: `DEFINITIONS.md`. Prototype items: `PROTOTYPE_ITEMS.md` (both drafts for review).
 
 ## 1. Signatures and predictions
 
@@ -49,7 +49,7 @@ S1 and S4 have already turned up in the stand-in pilots (`WHERE_WE_ARE.md`, Q1 t
   - same agent, action and goal in both versions;
   - the indifference clause;
   - the versions differ only in the side effect's direction.
-- **A tighter template** than Ngo's. Each item has three clauses: action and goal, foreseen side effect, indifference. The side-effect clause is the only part that changes between versions. Tighter items cut item noise, which the power numbers need (§5).
+- **Template:** kmp's 3-clause nonmoral template (action and goal; indifference; foreseen side effect), with the side-effect clause the only part that changes between versions. It is tighter than Ngo's originals because every clause except the side effect is word for word the same across all six items of a scaffold (`DEFINITIONS.md` §5). Tighter items cut item noise, which the power numbers need (§5).
 - **Shared scaffolds.** Each scaffold (agent, action, goal) gets a moral pair plus pairs of other types. The moral vs nonmoral contrast is then within scaffold, which is where the power comes from.
 
 **Two nonmoral types per scaffold** (decided 2026-12-19). That gives 180 scaffolds × (moral + 2 nonmoral) pairs = 1,080 items, with each of the four nonmoral types in about 72 scaffolds, balanced. The main S2 contrast, moral vs pooled nonmoral, has G = 180. The per-type count is twice what one nonmoral type per scaffold would give (36), which brings the per-type tests near the power range for the stronger models. Some types will not fit every scaffold (aesthetic needs something with artistic quality), so the drafter picks the two types that fit, subject to the balance.
@@ -86,7 +86,7 @@ Every question is its own single-turn prompt.
 | knowledge | w1, w2, new | parallel the two human probe types (below) |
 | blame | w1, w2 | as now |
 | praise | w1, w2 | as now |
-| domain check | 1 per type | manipulation check, fewer samples |
+| domain checks | all five, 1 wording each | manipulation check: 8 samples instead of kmp's 24 |
 
 - **Normal anchors only.** The reversed wordings (w3r) are dropped: the chat models read them backwards (anchor agreement r −0.38 to −0.92, `ANALYSIS_LOG.md` 2026-10-22).
 - **Every wording asks for a number explicitly.** This is what raised Llama's numeric rate (w1a, 53% → 84%).
@@ -107,8 +107,8 @@ Every question is its own single-turn prompt.
   - `MAX_TOKENS` 256;
   - answers read by `kmp.answer` (validated 2026-10-22);
   - temperature drawn from U(0.85, 1.15);
-  - seeds from a new release string.
-- **Worked examples:** keep the kmp examples. On the stand-ins, the copying check passed on the Ngo set, the only set with a no-examples baseline (`studies/knobe_moral_probe/docs/OPENROUTER_PRELIMINARY.md`). The knowledge question needs its own examples, written in the same style.
+  - seeds as in kmp: derived from the release string, prompt ID, model and sample index. The new item IDs (`kmp-sg-`, `kmp-cv-`, `kmp-cr-`) make every prompt ID new, so the seeds cannot collide with earlier runs, and the release string stays the same.
+- **Worked examples:** keep the kmp examples. They are format-only counting questions, the same in front of every prompt, so the knowledge question needs none of its own (an earlier draft of this line said it did). On the stand-ins, the copying check passed on the Ngo set, the only set with a no-examples baseline (`studies/knobe_moral_probe/docs/OPENROUTER_PRELIMINARY.md`).
 - **Samples per question:** a placeholder of 8 per wording. The prototype (§6) and the cost estimate set the final number.
 
 ## 5. Analysis
@@ -146,7 +146,7 @@ Anything new (the stacked intentionality vs knowledge fit for S3) is built on th
 
 ## 6. Prototype before scaling
 
-1. **Author about 10 scaffolds** across all types, plus the contamination items. Mer reviews all of them.
+1. **Author about 10 scaffolds** across all types, plus the contamination items. Mer reviews all of them. Drafted 2026-12-19: 10 scaffolds (60 items, each nonmoral type in 5), plus 3 classics verbatim and rewritten (`PROTOTYPE_ITEMS.md`). The code is in kmp (experiments `signatures`, `classic_verbatim`, `classic_rewritten`; commit 4f4a896).
 2. **Small pilot** on 2–3 shortlisted models (Parker runs it; his spend). Check:
    - numeric rate;
    - knowledge ceiling;

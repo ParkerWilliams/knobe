@@ -47,3 +47,6 @@ orca-main.zip
 signatures/references/*.pdf
 signatures/references/data/
 signatures/references/notes/
+
+# Signatures contamination tier: published classic vignettes word for word (redistribution not yet decided; see signatures/DEFINITIONS.md)
+studies/knobe_moral_probe/stimuli/sig_classic_verbatim.csv
