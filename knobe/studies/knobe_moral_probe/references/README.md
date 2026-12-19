@@ -10,6 +10,9 @@ The PDFs and `data/` in this folder are gitignored (`.gitignore` at the repo roo
 | `Beebe_Buckwalter_2010_epistemic_side_effect_effect.pdf` | Beebe & Buckwalter (2010), The Epistemic Side-Effect Effect, *Mind & Language* 25(4): 474–498 | MM's copy; also posted at https://osf.io/n6r3b/ |
 | `XRP_Andow_2017_BeebeBuckwalter_replication_report.pdf` | Andow (2017), final report of the XPhi Replicability Project's replication of Beebe & Buckwalter (2010) | https://osf.io/download/x5w6t/ (project https://osf.io/dvkpr) |
 | `Mackiewicz_2022_ESEE_meta_analysis.pdf` | Maćkiewicz et al. (2022), Epistemic Side-Effect Effect: A Meta-Analysis, *Episteme* | https://doi.org/10.1017/epi.2022.21 |
+| `Knobe_2004_folk_psychology_folk_morality.pdf` | Knobe (2004), Folk Psychology and Folk Morality: Response to Critics, *J. Theoretical and Philosophical Psychology* 24(2): 270–279 | MM's copy (APA: personal use; text-mining rights reserved) |
+| `Knobe_Mendlow_2004_good_bad_blameworthy.pdf` | Knobe & Mendlow (2004), The Good, the Bad and the Blameworthy, *JTPP* 24(2): 252–258 | MM's copy (APA: personal use; text-mining rights reserved) |
+| `Knobe_2007_reason_explanation.pdf` | Knobe (2007), Reason Explanation in Folk Psychology, *Midwest Studies in Philosophy* 31: 90–106 | MM's copy |
 
 ## Data
 
@@ -43,4 +46,4 @@ Check on download (2026-12-19): the replication CSV reproduces the report's cond
 
 ## Notes
 
-`notes/` (gitignored) holds per-study notes extracted from these files on 2026-12-19: `xrp_studies_full_notes.md` (verbatim vignettes, questions, data columns and checks against the reports) and `esee_meta_and_ngo_notes.md` (the meta-analysis Appendix B transcription, and Ngo et al. supplement contents). The committed summary is `docs/HUMAN_STUDIES_CATALOG.md`.
+`notes/` (gitignored) holds per-study notes extracted from these files on 2026-12-19: `xrp_studies_full_notes.md` (verbatim vignettes, questions, data columns and checks against the reports) `esee_meta_and_ngo_notes.md` (the meta-analysis Appendix B transcription, and Ngo et al. supplement contents) and `knobe_2004_2007_mendlow_notes.md` (the three Knobe papers). The committed summary is `docs/HUMAN_STUDIES_CATALOG.md`.

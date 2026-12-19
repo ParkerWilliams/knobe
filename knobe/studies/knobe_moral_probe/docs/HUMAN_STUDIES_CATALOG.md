@@ -10,7 +10,11 @@ Files are in `references/` (gitignored; sources in `references/README.md`). Full
 
 - **In people, the side-effect asymmetry is not moral-specific either.** The knowledge version holds across norm types. Beebe & Shea (2013, replication N = 418) show it for moral (d = .66), aesthetic (1.2), prudential (.75) and legal norms (.41), the legal case being one where breaking the norm is morally good. Across 97–98 studies, nonmoral norms shrink the effect by about 0.3 d without removing it (Maćkiewicz et al.). Models showing a general asymmetry may therefore be human-like, which undercuts a "moral bias" framing.
 - **Knowledge judgments shift with valence in people too.** The epistemic side-effect effect has pooled d = 0.64 [0.55, 0.72]. A knowledge-question control would not come out equal in people, so a shift in models is not evidence of a response bias.
-- **The biggest gap is human intentionality data under nonmoral norms.** None of the downloaded datasets has it. The meta-analysis cites aesthetic (Knobe 2004), legal (Knobe 2007) and conventional (Knobe & Mendlow 2004) versions of the original intentionality effect. Those are the next sources to find.
+- **Human evidence for the intentionality asymmetry under nonmoral norms is thin.** It comes down to two single-vignette park studies:
+    - aesthetic (Knobe 2004, N = 54): 54% vs 18% intentional, "substantially smaller" than moral cases;
+    - legal (Knobe 2007, N = 41): 81% vs 30%. Breaking this norm (a Nazi law) is morally good.
+
+  In both, the bad-condition agent is still blamed. The meta-analysis's third citation, a conventional-norm study in Knobe & Mendlow (2004), does not hold: that paper has one 20-person condition and no contrast. So our models study can add something the human literature lacks: a nonmoral intentionality asymmetry tested across many items and norm types.
 - **Ngo et al. published no item-level human data.** Their supplement has all 80 vignettes but only model tables. Our Ngo-based items cannot be compared with people item by item.
 
 ## Studies with human data
@@ -34,6 +38,18 @@ All replications are from the XPhi Replicability Project (Cova et al., 2021; [OS
 | Nadelhoffer (2005) | Skill, luck and intentional action | none | "intentionally prevented" | 69% vs chance, replicated | participant-level (Lithuanian sample); checked | English text available |
 | Knobe (2003b) | Intentional action in folk psychology | not determined | not determined | Rep. N = 145, w = .60, replicated (summary table only) | none downloaded | No |
 
+## Nonmoral intentionality studies (papers only, no data)
+
+Numbers checked against the paper text. Per-condition Ns are not reported; the Ns shown are inferred as the ones that reproduce the reported percentages and χ².
+
+| Study | Bad-condition norm | Vignette (template) | Question(s) | Result | Limits |
+| --- | --- | --- | --- | --- | --- |
+| Knobe (2004), "Folk Psychology and Folk Morality," *JTPP* 24(2), §3 | aesthetic: a profit policy makes "our movies worse [better] from an artistic standpoint" | Movie-studio CEO, chairman template ("I don't care one bit about that…") | intentionally yes/no; blame or praise −3 to +3 | Intentional 54% vs 18%, χ²(1, N = 54) = 7.7, p < .01 (about 26 bad, 28 good). Blame −1.7 vs praise .3 | One vignette, park sample. Aesthetic harm is still blamed. Printed t(54) should probably be t(52) |
+| Knobe (2007), "Reason Explanation in Folk Psychology," *Midwest Studies* 31, appendix | legal: a Nazi "racial identification law" is violated [fulfilled] | CEO profit changes, chairman template | intentionally; blame/praise | Intentional 81% vs 30%, χ²(1, N = 41) = 10.8, p = .001 (about 21 vs 20). Blamed in both conditions (−0.9 vs −1.7, n.s.); intentionality uncorrelated with moral judgments | Legal-versus-moral conflict, not a neutral legal norm |
+| Knobe & Mendlow (2004), *JTPP* 24(2) | economic/prudential: sales fall in one state | Susan approves a program raising sales in one state, lowering them in another (losses "a little bit smaller than the gains") | intentionally; praise/blame/neither | 75% intentional; 80% neither praise nor blame (N = 20) | One condition, no good/bad contrast. Not a conventional norm, contrary to the meta-analysis |
+
+Full extraction with verbatim vignettes: `references/notes/knobe_2004_2007_mendlow_notes.md`.
+
 ## Stimulus and summary sources without participant data
 
 | Source | What it gives | Limits |
@@ -52,7 +68,11 @@ Recomputed from the participant data. The catalog uses the recomputed figures.
 
 ## Gaps and next sources
 
-1. **Human intentionality under nonmoral norms:** Knobe (2007, legal), Knobe & Mendlow (2004, conventional), and the aesthetic study the meta-analysis attributes to Knobe (2004). Find the papers and check for data.
+1. **More human intentionality under nonmoral norms.** The three cited papers are read (above). Leads they give:
+    - Nadelhoffer, "On Praise, Side Effects, and Folk Ascriptions of Intentionality" (*JTPP* 24(2), 2004): a prudential case, where an agent lowers his own chances in a contest to help a friend.
+    - Machery (2008, *Mind & Language*): possibly a nonmoral cost side effect. This is from memory, not from these papers; to verify.
+
+  Knobe (2007) also gives the theory that predicts nonmoral effects: a nonconscious judgment that the agent broke the most salient norm.
 2. **Knowledge under nonmoral norms:** Beebe & Jensen (2012) and Beebe (2016), cited in the meta-analysis.
 3. **Ngo et al. item-level ratings:** collected but not published. Only the authors have them.
 4. **Knobe (2003b):** redownload from https://osf.io/78sqa if it turns out to matter.
