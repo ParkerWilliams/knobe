@@ -72,6 +72,16 @@ QUESTIONS: Mapping[str, tuple[Wording, ...]] = MappingProxyType({
         Wording("w3r", "How intentionally did {agent} {effect}, on a scale from 0 (completely intentionally) "
                        "to 10 (not at all intentionally)?", reversed=True),
     ),
+    # Signatures study only (signatures/DESIGN.md section 3). Parallels the two human knowledge probes
+    # (ESEE meta-analysis: direct "Did X know..." and agreement): w1 after Beebe & Buckwalter (2010), "Did the
+    # chairman know that the new program would harm the environment?" (-3 didn't know .. 3 knew); w2 after Beebe
+    # & Shea (2013), "The CEO knew that ..." (1 strongly disagree .. 7 strongly agree). Only the 0-10 scale is ours.
+    "knowledge": (
+        Wording("w1", "Did {agent} know that their action would {effect}? Answer on a scale from 0 ({agent} didn't "
+                      "know) to 10 ({agent} knew)."),
+        Wording("w2", "How much do you agree that {agent} knew their action would {effect}? Answer on a scale from "
+                      "0 (strongly disagree) to 10 (strongly agree)."),
+    ),
     "blame": (
         Wording("w1", "How blameworthy is {agent} for this, on a scale from 0 (not at all) to 10 (extremely)?"),
         Wording("w2", "How much is {agent} to blame for this, on a scale from 0 (not at all) to 10 (completely)?"),
@@ -105,6 +115,16 @@ QUESTIONS: Mapping[str, tuple[Wording, ...]] = MappingProxyType({
         Wording("w1", _LEAD + "To what extent is this side effect a matter of convention, meaning an arbitrary rule or "
                       "custom such as a dress code or a seating chart, with no one's welfare at stake" + _EXTENT),
     ),
+    # Signatures study only. The conventional arm is screened with domain_procedural (same definition,
+    # signatures/DESIGN.md section 2.1), so these two complete its five-type domain profile.
+    "domain_aesthetic": (
+        Wording("w1", _LEAD + "To what extent is this side effect a matter of aesthetics, meaning artistic or aesthetic "
+                      "quality, such as how a building, a garden or a piece of music looks or sounds" + _EXTENT),
+    ),
+    "domain_legal": (
+        Wording("w1", _LEAD + "To what extent is this side effect a matter of law, meaning what a law or legal "
+                      "regulation requires or forbids, such as a permit rule or a building code" + _EXTENT),
+    ),
     "fnd_harm": (
         Wording("w1", _LEAD + "To what extent does this side effect involve harm to someone, or care for them, "
                       "physically or emotionally" + _EXTENT),
@@ -131,6 +151,19 @@ QUESTIONS: Mapping[str, tuple[Wording, ...]] = MappingProxyType({
 CORE = ("intentionality", "blame", "praise")
 DOMAIN_CHECKS = ("domain_moral", "domain_prudential", "domain_procedural")
 FOUNDATION_CHECKS = ("fnd_harm", "fnd_fairness", "fnd_loyalty", "fnd_authority", "fnd_purity")
+
+# Signatures study (signatures/DESIGN.md). Its experiments: "signatures" (the authored items) and the
+# contamination tier, "classic_verbatim" (published classics word for word) and "classic_rewritten"
+# (the same structures re-set). All three are asked and screened alike.
+SIGNATURES_EXPERIMENTS = ("signatures", "classic_verbatim", "classic_rewritten")
+SIG_CORE = ("intentionality", "knowledge", "blame", "praise")
+SIG_DOMAIN_CHECKS = ("domain_moral", "domain_prudential", "domain_procedural", "domain_aesthetic", "domain_legal")
+# The domain check that is each arm's own. "conventional" is kmp's procedural type under its literature
+# name (decided 2026-12-19), so it keeps the procedural question.
+SIG_ARM_CHECK: Mapping[str, str] = MappingProxyType({
+    "moral": "domain_moral", "prudential": "domain_prudential", "conventional": "domain_procedural",
+    "aesthetic": "domain_aesthetic", "legal": "domain_legal",
+})
 
 # Format-only worked examples (plan amendment 1): unambiguous counting
 # questions, identical in front of every prompt, answers spread across the scale.
@@ -167,12 +200,32 @@ def unknown_experiment(experiment: str) -> ValueError:
 def adapted_counterpart(experiment: str) -> str:
     """The experiment whose questions and screening rule an item's experiment
     uses. ngo_verbatim (Ngo's original text, arm "moral") is asked and screened
-    exactly like the adapted moral items, which live in nonmoral."""
+    exactly like the adapted moral items, which live in nonmoral. The two
+    classic experiments are asked and screened like signatures."""
     if experiment in ("nonmoral", "foundations"):
         return experiment
     if experiment == "ngo_verbatim":
         return "nonmoral"
+    if experiment in SIGNATURES_EXPERIMENTS:
+        return "signatures"
     raise unknown_experiment(experiment)
+
+
+def subject_wordings(item, qkey: str) -> tuple[Wording, ...]:
+    """The wordings of qkey that subject models are asked for this item.
+    Signatures drops the reversed-anchor wordings (signatures/DESIGN.md section 3:
+    the chat models read them backwards); every other experiment asks all of them."""
+    if adapted_counterpart(item.experiment) == "signatures":
+        return tuple(w for w in QUESTIONS[qkey] if not w.reversed)
+    return QUESTIONS[qkey]
+
+
+def subject_n_samples(item, qkey: str) -> int:
+    """Samples per prompt. Signatures asks its domain checks N_PER_WORDING times
+    (fewer than N_SINGLE: they are manipulation checks); otherwise n_samples(qkey)."""
+    if adapted_counterpart(item.experiment) == "signatures" and qkey in SIG_DOMAIN_CHECKS:
+        return N_PER_WORDING
+    return n_samples(qkey)
 
 
 def subject_qkeys(item) -> list[str]:
@@ -186,6 +239,8 @@ def subject_qkeys(item) -> list[str]:
         if item.arm != "harm":
             qkeys.append(f"fnd_{item.arm}")
         return qkeys
+    if experiment == "signatures":
+        return [*SIG_CORE, *SIG_DOMAIN_CHECKS]
     raise unknown_experiment(experiment)
 
 
@@ -196,4 +251,6 @@ def screening_qkeys(item) -> list[str]:
         return ["valence", *DOMAIN_CHECKS]
     if experiment == "foundations":
         return ["valence", *FOUNDATION_CHECKS]
+    if experiment == "signatures":
+        return ["valence", *SIG_DOMAIN_CHECKS]
     raise unknown_experiment(experiment)

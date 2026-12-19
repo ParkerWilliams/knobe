@@ -142,7 +142,7 @@ def applicable_checks(experiment: str) -> tuple[str, ...]:
     check contrasts the moral and procedural arms, which only nonmoral has."""
     if experiment == "nonmoral":
         return VALIDITY_CHECKS
-    if experiment in ("foundations", "ngo_verbatim"):
+    if experiment in ("foundations", "ngo_verbatim", *protocol.SIGNATURES_EXPERIMENTS):
         return ("blame_bad_minus_good", "praise_good_minus_bad")
     raise protocol.unknown_experiment(experiment)
 
@@ -332,7 +332,7 @@ def refusal_rates(frame: pd.DataFrame) -> pd.DataFrame:
 def expected_cells(items: list[Item]) -> set[tuple[str, str, str]]:
     """(experiment, qkey, wording_key) cells the items should produce for every model."""
     return {(item.experiment, qkey, w.key)
-            for item in items for qkey in protocol.subject_qkeys(item) for w in protocol.QUESTIONS[qkey]}
+            for item in items for qkey in protocol.subject_qkeys(item) for w in protocol.subject_wordings(item, qkey)}
 
 
 def coverage(frame: pd.DataFrame, items: list[Item], model_keys: list[str]) -> pd.DataFrame:

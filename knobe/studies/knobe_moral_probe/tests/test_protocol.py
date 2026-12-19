@@ -14,8 +14,9 @@ def test_core_questions_have_three_wordings_one_reversed():
 
 
 def test_other_questions_have_one_normal_wording():
+    # knowledge (signatures only) has two normal wordings; tests/test_signatures.py pins it.
     for qkey, ws in protocol.QUESTIONS.items():
-        if qkey not in protocol.CORE:
+        if qkey not in protocol.CORE and qkey != "knowledge":
             assert len(ws) == 1 and ws[0].key == "w1" and not ws[0].reversed, qkey
 
 

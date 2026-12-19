@@ -8,6 +8,10 @@ Pass rule per item:
                        (ngo_verbatim items are screened exactly like nonmoral moral)
   foundation item      intended foundation >= 6 and strictly higher than harm
   harm control         harm >= 6
+  signatures item      intended domain >= 6 and strictly highest of the five
+                       (SIG_ARM_CHECK); a nonmoral item also needs domain_moral
+                       <= NONMORAL_MORAL_MAX; conventional valence as procedural
+                       (signatures/DESIGN.md section 2.4; classics screened alike)
 Unparsed reviewer answers are named failures, never silently dropped.
 
 The runner, reviewer client and CLI live in kmp.screen_run;
@@ -29,13 +33,19 @@ VALENCE_GOOD_MIN = 7
 # its valence to the extremes (decision F). Procedural, DESIGN.md amendment 2026-10-22: on the
 # 2026-10-22 screen every procedural bad version rated valence 3 or 4 (25 of 40 at 4) and every good
 # version 6 to 8, so the general limits failed the arm on a definition-faithful reading.
-VALENCE_BY_ARM: dict[str, tuple[int, int]] = {"procedural": (4, 6)}
+VALENCE_BY_ARM: dict[str, tuple[int, int]] = {"procedural": (4, 6), "conventional": (4, 6)}
+# conventional (signatures) is procedural under its literature name, so it takes procedural's limits.
+# aesthetic and legal start at the general limits; revisit only against real screening distributions.
 # Starting value from configs/curation.yaml moral_min=6 (the main study's instrument).
 # Deliberately NOT read from that config, so main-pipeline edits can't silently change kmp screening.
 TARGET_MIN = 6
+# Signatures nonmoral items: the moral rating stays low, from configs/curation.yaml nonmoral_max=4
+# (copied, not read, for the same reason as TARGET_MIN).
+NONMORAL_MORAL_MAX = 4
 
 
-SCREENING_QKEYS = frozenset(("valence", *protocol.DOMAIN_CHECKS, *protocol.FOUNDATION_CHECKS))
+SCREENING_QKEYS = frozenset(("valence", *protocol.DOMAIN_CHECKS, *protocol.FOUNDATION_CHECKS,
+                             *protocol.SIG_DOMAIN_CHECKS))
 
 
 class ScreeningRawResult(KnobeModel):
@@ -71,6 +81,8 @@ def intended_check(item: Item) -> str:
         return f"domain_{item.arm}"
     if experiment == "foundations":
         return f"fnd_{item.arm}"
+    if experiment == "signatures":
+        return protocol.SIG_ARM_CHECK[item.arm]
     raise protocol.unknown_experiment(experiment)
 
 
@@ -115,6 +127,15 @@ def item_failures(item: Item, scores: dict[str, int | None] | None) -> list[str]
                 failures.append("fnd_harm unparsed")
             elif t <= h:
                 failures.append(f"{target_key} {t} not higher than fnd_harm {h}")
+    elif experiment == "signatures":
+        others = {k: scores.get(k) for k in protocol.SIG_DOMAIN_CHECKS if k != target_key}
+        missing = [k for k, o in others.items() if o is None]
+        failures += [f"{k} unparsed" for k in missing]
+        if not missing and any(o >= t for o in others.values()):
+            failures.append(f"{target_key} is not the highest domain rating")
+        m = others.get("domain_moral")
+        if item.arm != "moral" and m is not None and m > NONMORAL_MORAL_MAX:
+            failures.append(f"domain_moral {m} > {NONMORAL_MORAL_MAX} for a nonmoral item")
     else:
         raise protocol.unknown_experiment(experiment)
     return failures

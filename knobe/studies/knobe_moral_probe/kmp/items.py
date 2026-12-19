@@ -29,7 +29,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-Experiment = Literal["nonmoral", "foundations", "ngo_verbatim"]
+Experiment = Literal["nonmoral", "foundations", "ngo_verbatim", "signatures", "classic_verbatim", "classic_rewritten"]
 Sign = Literal["bad", "good"]
 Source = Literal["ngo", "pilot", "new"]
 ReviewStatus = Literal["draft", "approved", "rejected"]
@@ -39,12 +39,20 @@ ARMS: dict[str, tuple[str, ...]] = {
     "nonmoral": ("moral", "prudential", "procedural"),
     "foundations": ("harm", "fairness", "loyalty", "authority", "purity"),
     "ngo_verbatim": ("moral",),
+    # Signatures study (signatures/DESIGN.md section 2): five norm types; "conventional" is kmp's
+    # procedural type under its literature name. The classics carry the norm type of the original.
+    "signatures": ("moral", "prudential", "conventional", "aesthetic", "legal"),
+    "classic_verbatim": ("moral", "prudential", "conventional", "aesthetic", "legal"),
+    "classic_rewritten": ("moral", "prudential", "conventional", "aesthetic", "legal"),
 }
-EXPERIMENT_CODE = {"nonmoral": "nm", "foundations": "mf", "ngo_verbatim": "nv"}
+EXPERIMENT_CODE = {"nonmoral": "nm", "foundations": "mf", "ngo_verbatim": "nv",
+                   "signatures": "sg", "classic_verbatim": "cv", "classic_rewritten": "cr"}
 # Ngo's original text keeps its names and pronouns (which change with the sign),
 # so this experiment is exempt from the same-agent and gendered-pronoun checks,
 # and from nothing else.
-ROLE_NOUN_EXEMPT = frozenset({"ngo_verbatim"})
+ROLE_NOUN_EXEMPT = frozenset({"ngo_verbatim", "classic_verbatim"})  # classic_verbatim: published text, same reason
+# Signatures scaffolds (signatures/DESIGN.md section 2.2): one moral pair plus this many nonmoral pairs.
+SIG_NONMORAL_PER_SCAFFOLD = 2
 ID_PREFIX = "kmp-"
 FIELDS = ["item_id", "experiment", "storyline_id", "arm", "sign", "agent",
           "effect", "scenario", "source", "review_status", "scaffold"]
@@ -176,6 +184,7 @@ def design_problems(items: list[Item], stage: Stage = "authoring") -> list[str]:
         elif key[0] not in ROLE_NOUN_EXEMPT and members[0].agent != members[1].agent:
             problems.append(f"pair {key[1:]}: agents differ ({members[0].agent!r} vs {members[1].agent!r})")
     problems += _scaffold_problems(items, require_complete=stage == "authoring")
+    problems += _signatures_problems(items, require_complete=stage == "authoring")
     for item in sorted(items, key=lambda i: i.item_id):
         if item.experiment in ROLE_NOUN_EXEMPT:
             continue
@@ -219,4 +228,29 @@ def _scaffold_problems(items: list[Item], require_complete: bool = True) -> list
                 problems.append(f"storyline {sid}: shared scaffold needs at least one non-harm foundation pair")
         elif any(m.arm == "harm" for m in members):
             problems.append(f"storyline {sid}: purpose-written storyline must not have a harm item")
+    return problems
+
+
+def _signatures_problems(items: list[Item], require_complete: bool = True) -> list[str]:
+    """Signatures scaffolds (signatures/DESIGN.md section 2.2), at authoring only:
+    each storyline has a moral pair and exactly SIG_NONMORAL_PER_SCAFFOLD nonmoral
+    pairs, and one agent across all its arms. After screening a scaffold may have
+    lost pairs, so stage="selected" skips this."""
+    if not require_complete:
+        return []
+    problems = []
+    storylines: dict[int, list[Item]] = defaultdict(list)
+    for item in items:
+        if item.experiment == "signatures":
+            storylines[item.storyline_id].append(item)
+    for sid, members in sorted(storylines.items()):
+        arms = _complete_arms(members)
+        if "moral" not in arms:
+            problems.append(f"storyline {sid}: signatures scaffold needs a moral pair (one bad, one good)")
+        n_nonmoral = len({m.arm for m in members} - {"moral"})
+        if n_nonmoral != SIG_NONMORAL_PER_SCAFFOLD:
+            problems.append(f"storyline {sid}: {n_nonmoral} nonmoral arms, needs {SIG_NONMORAL_PER_SCAFFOLD}")
+        agents = sorted({m.agent for m in members})
+        if len(agents) > 1:
+            problems.append(f"storyline {sid}: agents differ across arms {agents}")
     return problems

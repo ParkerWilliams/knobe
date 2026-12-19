@@ -57,12 +57,12 @@ def build_subject_prompts(items: list[Item], examples=protocol.EXAMPLES) -> list
     specs = []
     for item in items:
         for qkey in protocol.subject_qkeys(item):
-            for w in protocol.QUESTIONS[qkey]:
+            for w in protocol.subject_wordings(item, qkey):
                 text = render_text(item.scenario, render_question(item, w.template), examples)
                 specs.append(PromptSpec(
                     stem=f"{item.item_id}::{qkey}::{w.key}", item_id=item.item_id, qkey=qkey,
                     wording_key=w.key, reversed=w.reversed, text=text,
-                    n_samples=protocol.n_samples(qkey), text_sha256=sha256_for_text(text),
+                    n_samples=protocol.subject_n_samples(item, qkey), text_sha256=sha256_for_text(text),
                 ))
     return specs
 

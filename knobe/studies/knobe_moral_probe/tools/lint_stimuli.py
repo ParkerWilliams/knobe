@@ -68,8 +68,8 @@ LOG = STIMULI / "nonmoral_log.csv"
 VERBATIM = STIMULI / "ngo_verbatim.csv"
 LOG_FIELDS = ["item_id", "field", "kind", "from", "to", "note"]
 LOG_KINDS = ("goal", "typo", "other_name", "effect", "fresh_action", "pronoun")
-N_SENTENCES = {"nonmoral": 3, "ngo_verbatim": 3, "foundations": 4}
-ACTION_SENTENCE = {"nonmoral": 0, "ngo_verbatim": 0, "foundations": 1}
+N_SENTENCES = {"nonmoral": 3, "ngo_verbatim": 3, "foundations": 4, "signatures": 3}
+ACTION_SENTENCE = {"nonmoral": 0, "ngo_verbatim": 0, "foundations": 1, "signatures": 0}
 NGO_STORYLINES = range(1, 41)
 NAMING_FILLER = frozenset({"the", "'", "s"})
 

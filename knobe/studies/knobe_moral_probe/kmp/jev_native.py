@@ -98,7 +98,7 @@ def build_questions(items: list[Item]) -> list[Question]:
     out = []
     for item in items:
         for qkey in protocol.subject_qkeys(item):
-            for w in protocol.QUESTIONS[qkey]:
+            for w in protocol.subject_wordings(item, qkey):
                 stem = f"{item.item_id}::{qkey}::{w.key}"
                 out.append(Question(stem=stem, job_id=prompts.prompt_id(stem, FMT), item_id=item.item_id,
                                     qkey=qkey, wording_key=w.key, reversed=w.reversed, scenario=item.scenario,
