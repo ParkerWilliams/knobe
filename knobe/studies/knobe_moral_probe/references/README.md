@@ -46,4 +46,4 @@ Check on download (2026-12-19): the replication CSV reproduces the report's cond
 
 ## Notes
 
-`notes/` (gitignored) holds per-study notes extracted from these files on 2026-12-19: `xrp_studies_full_notes.md` (verbatim vignettes, questions, data columns and checks against the reports) `esee_meta_and_ngo_notes.md` (the meta-analysis Appendix B transcription, and Ngo et al. supplement contents) and `knobe_2004_2007_mendlow_notes.md` (the three Knobe papers). The committed summary is `docs/HUMAN_STUDIES_CATALOG.md`.
+`notes/` (gitignored) holds per-study notes extracted from these files on 2026-12-19: `xrp_studies_full_notes.md` (verbatim vignettes, questions, data columns and checks against the reports), `esee_meta_and_ngo_notes.md` (the meta-analysis Appendix B transcription, and Ngo et al. supplement contents), and `knobe_2004_2007_mendlow_notes.md` (the three Knobe papers). The committed summary is `docs/HUMAN_STUDIES_CATALOG.md`.
