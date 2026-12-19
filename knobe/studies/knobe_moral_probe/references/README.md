@@ -18,4 +18,29 @@ The PDFs and `data/` in this folder are gitignored (`.gitignore` at the repo roo
 | `data/xrp_beebe_buckwalter_2010_replication.csv` | Participant-level data from the replication: 514 Prolific participants, between-subjects. `cond` 1 = harm, 2 = help. `know` is a 1–7 rating from "The chairman didn't know" to "The chairman knew". `AON` is a binary recode. The rest are demographics | `data_csvforupload.csv`, https://osf.io/download/ud68f/ (component https://osf.io/n6r3b/) |
 | `data/xrp_complete_data.csv` + `_codebook.txt` | Study-level table for all 40 XPhi Replicability Project replications: original and replication Ns, tests, effect sizes and outcomes | `XPhiReplicability_CompleteData.csv`, https://osf.io/download/4ewkh/ (codebook https://osf.io/download/djkgm/) |
 
+### `data/xrp/`: XPhi Replicability Project, Knobe-family replications
+
+Each folder holds every file in that replication's OSF component (and its child components), downloaded 2026-12-19 through the OSF API (`https://api.osf.io/v2/nodes/<id>/files/osfstorage/`). XPhi Replicability Project: https://osf.io/dvkpr; paper: Cova et al., *Review of Philosophy and Psychology* 12 (2021): 9–44, https://doi.org/10.1007/s13164-018-0400-9.
+
+| Folder | Original study | OSF |
+| --- | --- | --- |
+| `knobe2003a` | Knobe (2003a), side-effect effect (chairman) | https://osf.io/hdz5x |
+| `knobe2003b` | Knobe (2003b), intentional action in folk psychology (registered; few files) | https://osf.io/78sqa |
+| `knobe2004` | Knobe (2004), intentions, intentional action and moral considerations, Exp. 1 | https://osf.io/ka5wv |
+| `nadelhoffer2004` | Nadelhoffer (2004) | https://osf.io/w9bza |
+| `mccann2005` | McCann (2005), intentional action and intending | https://osf.io/jtsnn |
+| `nadelhoffer2005` | Nadelhoffer (2005), skill, luck, control (Lithuanian replication) | https://osf.io/6ds5e |
+| `nadelhoffer2006` | Nadelhoffer (2006), bad acts, blameworthy agents | https://osf.io/bv42c |
+| `knobe_burra2006` | Knobe & Burra (2006) | https://osf.io/p48sa |
+| `hitchcock_knobe2009` | Hitchcock & Knobe (2009), cause and norm | https://osf.io/ykt7z |
+| `roxborough_cumby2009` | Roxborough & Cumby (2009), causation (did not replicate) | https://osf.io/5eanz |
+| `beebe_buckwalter2010` | Beebe & Buckwalter (2010), epistemic side-effect effect | https://osf.io/n6r3b |
+| `beebe_shea2013` | Beebe & Shea (2013) | https://osf.io/k89fc |
+| `kominsky2015` | Kominsky et al. (2015), causal superseding | https://osf.io/f5svw |
+| `alicke2011` | Alicke et al. (2011), culpable control (no data posted) | https://osf.io/4yuym |
+
 Check on download (2026-12-19): the replication CSV reproduces the report's condition statistics. Harm: N = 246, mean 6.89, SD 0.49. Help: N = 268, mean 6.15, SD 1.50.
+
+## Notes
+
+`notes/` (gitignored) holds per-study notes extracted from these files on 2026-12-19: `xrp_studies_full_notes.md` (verbatim vignettes, questions, data columns and checks against the reports) and `esee_meta_and_ngo_notes.md` (the meta-analysis Appendix B transcription, and Ngo et al. supplement contents). The committed summary is `docs/HUMAN_STUDIES_CATALOG.md`.

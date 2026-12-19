@@ -166,3 +166,4 @@ The critical path is the pilot on the six study models. Everything after step 4 
 - `docs/rq1_findings/RAIMONDI_REPLICATION_GAPS.md`, `KNOBE_EFFECT_STATUS.md`: v1.1 main-run comparison with Raimondi
 - `studies/knobe_moral_probe/references/`: Raimondi et al. v3, Beebe & Buckwalter (2010) and its replication data, ESEE meta-analysis (gitignored; sources in its README)
 - `src/knobe/mech/`: mechanistic pipeline (untested on real data)
+- `studies/knobe_moral_probe/docs/HUMAN_STUDIES_CATALOG.md`: human studies with vignettes, results and data, for human baselines and test sets
