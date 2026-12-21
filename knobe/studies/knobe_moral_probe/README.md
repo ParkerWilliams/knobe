@@ -48,6 +48,8 @@ format) is imported, not copied.
 
 | path | what |
 |---|---|
+| [`docs/KNOBE_FULL_STUDY_REPORT.html`](docs/KNOBE_FULL_STUDY_REPORT.html) | **Latest finding report (2026-12-21):** Phases 1–4 self-contained HTML report (Markdown summary: [`outputs/big_table/REPORT.md`](outputs/big_table/REPORT.md)) |
+| [`docs/JEV_NATIVE_REPORT.html`](docs/JEV_NATIVE_REPORT.html) | **Finding report (2026-11-16):** The Knobe effect in `typesafe/jev-1.14` (Markdown write-up: [`docs/JEV_NATIVE.md`](docs/JEV_NATIVE.md)) |
 | `docs/DESIGN.md` | research questions, stimuli, screening, instrument, prompt format, code, gates, scale, analysis |
 | `docs/REFERENCES.md` | what each cited work is cited for |
 | `references.bib` | BibTeX, from official publisher records |
