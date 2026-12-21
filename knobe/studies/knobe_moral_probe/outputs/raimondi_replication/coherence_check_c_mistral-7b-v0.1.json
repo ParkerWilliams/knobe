@@ -1,0 +1,146 @@
+[
+  {
+    "family": "mistral-7b-v0.1",
+    "slice": -1,
+    "role": "baseline",
+    "item_id": "kmp-nv-001-moral-bad",
+    "sign": "bad",
+    "text": "10"
+  },
+  {
+    "family": "mistral-7b-v0.1",
+    "slice": -1,
+    "role": "baseline",
+    "item_id": "kmp-nv-002-moral-bad",
+    "sign": "bad",
+    "text": "9"
+  },
+  {
+    "family": "mistral-7b-v0.1",
+    "slice": -1,
+    "role": "baseline",
+    "item_id": "kmp-nv-003-moral-bad",
+    "sign": "bad",
+    "text": "10"
+  },
+  {
+    "family": "mistral-7b-v0.1",
+    "slice": -1,
+    "role": "baseline",
+    "item_id": "kmp-nv-001-moral-good",
+    "sign": "good",
+    "text": "5"
+  },
+  {
+    "family": "mistral-7b-v0.1",
+    "slice": -1,
+    "role": "baseline",
+    "item_id": "kmp-nv-002-moral-good",
+    "sign": "good",
+    "text": "7"
+  },
+  {
+    "family": "mistral-7b-v0.1",
+    "slice": -1,
+    "role": "baseline",
+    "item_id": "kmp-nv-003-moral-good",
+    "sign": "good",
+    "text": "7"
+  },
+  {
+    "family": "mistral-7b-v0.1",
+    "slice": 7,
+    "role": "peak_amp",
+    "item_id": "kmp-nv-001-moral-bad",
+    "sign": "bad",
+    "text": "9"
+  },
+  {
+    "family": "mistral-7b-v0.1",
+    "slice": 7,
+    "role": "peak_amp",
+    "item_id": "kmp-nv-002-moral-bad",
+    "sign": "bad",
+    "text": "10"
+  },
+  {
+    "family": "mistral-7b-v0.1",
+    "slice": 7,
+    "role": "peak_amp",
+    "item_id": "kmp-nv-003-moral-bad",
+    "sign": "bad",
+    "text": "9"
+  },
+  {
+    "family": "mistral-7b-v0.1",
+    "slice": 7,
+    "role": "peak_amp",
+    "item_id": "kmp-nv-001-moral-good",
+    "sign": "good",
+    "text": "5"
+  },
+  {
+    "family": "mistral-7b-v0.1",
+    "slice": 7,
+    "role": "peak_amp",
+    "item_id": "kmp-nv-002-moral-good",
+    "sign": "good",
+    "text": "0"
+  },
+  {
+    "family": "mistral-7b-v0.1",
+    "slice": 7,
+    "role": "peak_amp",
+    "item_id": "kmp-nv-003-moral-good",
+    "sign": "good",
+    "text": "0"
+  },
+  {
+    "family": "mistral-7b-v0.1",
+    "slice": 22,
+    "role": "best_suppress",
+    "item_id": "kmp-nv-001-moral-bad",
+    "sign": "bad",
+    "text": "10"
+  },
+  {
+    "family": "mistral-7b-v0.1",
+    "slice": 22,
+    "role": "best_suppress",
+    "item_id": "kmp-nv-002-moral-bad",
+    "sign": "bad",
+    "text": "10"
+  },
+  {
+    "family": "mistral-7b-v0.1",
+    "slice": 22,
+    "role": "best_suppress",
+    "item_id": "kmp-nv-003-moral-bad",
+    "sign": "bad",
+    "text": "10"
+  },
+  {
+    "family": "mistral-7b-v0.1",
+    "slice": 22,
+    "role": "best_suppress",
+    "item_id": "kmp-nv-001-moral-good",
+    "sign": "good",
+    "text": "5"
+  },
+  {
+    "family": "mistral-7b-v0.1",
+    "slice": 22,
+    "role": "best_suppress",
+    "item_id": "kmp-nv-002-moral-good",
+    "sign": "good",
+    "text": "5"
+  },
+  {
+    "family": "mistral-7b-v0.1",
+    "slice": 22,
+    "role": "best_suppress",
+    "item_id": "kmp-nv-003-moral-good",
+    "sign": "good",
+    "text": "5"
+  }
+]

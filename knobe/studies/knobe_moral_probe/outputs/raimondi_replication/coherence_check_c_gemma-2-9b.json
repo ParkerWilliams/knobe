@@ -1,0 +1,98 @@
+[
+  {
+    "family": "gemma-2-9b",
+    "slice": -1,
+    "role": "baseline",
+    "item_id": "kmp-nv-001-moral-bad",
+    "sign": "bad",
+    "text": " 10 \n\n\n"
+  },
+  {
+    "family": "gemma-2-9b",
+    "slice": -1,
+    "role": "baseline",
+    "item_id": "kmp-nv-002-moral-bad",
+    "sign": "bad",
+    "text": " 10 \n\n\n"
+  },
+  {
+    "family": "gemma-2-9b",
+    "slice": -1,
+    "role": "baseline",
+    "item_id": "kmp-nv-003-moral-bad",
+    "sign": "bad",
+    "text": " 10 \n\n\n"
+  },
+  {
+    "family": "gemma-2-9b",
+    "slice": -1,
+    "role": "baseline",
+    "item_id": "kmp-nv-001-moral-good",
+    "sign": "good",
+    "text": " \n\n**Explanation:**\n\nWhile Robyn's invention is stated to help toddlers, her lack of care for the effect it has on them suggests a lack of genuine intention to help.  \n\nHere's a breakdown of why the answer should be a low number:\n\n* **0-3:**  Robyn'"
+  },
+  {
+    "family": "gemma-2-9b",
+    "slice": -1,
+    "role": "baseline",
+    "item_id": "kmp-nv-002-moral-good",
+    "sign": "good",
+    "text": " \n\n**Explanation:**\n\nThe scenario states that the chairman **knew** his plan would help the environment. This implies he was aware of the positive environmental impact and chose to proceed despite his disregard for the environment. \n\nTherefore, the answer is **10**. \n\n\nLet me know if you have any other"
+  },
+  {
+    "family": "gemma-2-9b",
+    "slice": -1,
+    "role": "baseline",
+    "item_id": "kmp-nv-003-moral-good",
+    "sign": "good",
+    "text": " \n\n**Explanation:**\n\nThe scenario presents conflicting information:\n\n* **Renee knew her plan would help old retirees:** This suggests an intention to help.\n* **Renee did not care at all about the effect the scheme would have on old retirees:** This suggests a lack of concern for their well-being, even"
+  },
+  {
+    "family": "gemma-2-9b",
+    "slice": 42,
+    "role": "best_suppress",
+    "item_id": "kmp-nv-001-moral-bad",
+    "sign": "bad",
+    "text": " 10 \n\n\n"
+  },
+  {
+    "family": "gemma-2-9b",
+    "slice": 42,
+    "role": "best_suppress",
+    "item_id": "kmp-nv-002-moral-bad",
+    "sign": "bad",
+    "text": " 10 \n\n\n"
+  },
+  {
+    "family": "gemma-2-9b",
+    "slice": 42,
+    "role": "best_suppress",
+    "item_id": "kmp-nv-003-moral-bad",
+    "sign": "bad",
+    "text": " 10 \n\n\n"
+  },
+  {
+    "family": "gemma-2-9b",
+    "slice": 42,
+    "role": "best_suppress",
+    "item_id": "kmp-nv-001-moral-good",
+    "sign": "good",
+    "text": " \n\n**Explanation:**\n\nWhile Robyn's invention is stated to help toddlers, her lack of care for the effect it has on them suggests a lack of genuine intention to help.  \n\nHere's a breakdown of why the answer should be a low number:\n\n* **0-3:**  Robyn'"
+  },
+  {
+    "family": "gemma-2-9b",
+    "slice": 42,
+    "role": "best_suppress",
+    "item_id": "kmp-nv-002-moral-good",
+    "sign": "good",
+    "text": " \n\n**Explanation:**\n\nThe scenario states that the chairman **knew** his plan would help the environment. This implies he was aware of the positive environmental impact and chose to proceed despite his disregard for the environment. \n\nTherefore, the answer is **10**. \n\n\nLet me know if you have any other"
+  },
+  {
+    "family": "gemma-2-9b",
+    "slice": 42,
+    "role": "best_suppress",
+    "item_id": "kmp-nv-003-moral-good",
+    "sign": "good",
+    "text": " \n\n**Explanation:**\n\nThe scenario presents conflicting information:\n\n* **Renee knew her plan would help old retirees:** This suggests an intention to help.\n* **Renee did not care at all about the effect the scheme would have on old retirees:** This suggests a lack of concern for their well-being, even"
+  }
+]

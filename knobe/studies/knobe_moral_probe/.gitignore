@@ -8,4 +8,10 @@ outputs/elicit/*.jsonl
 outputs/elicit/*.lock
 # Leftovers of an interrupted atomic manifest write (kmp.elicit.write_manifest).
 outputs/elicit/*.manifest.json.*.tmp
+outputs/broad_sweep/*.jsonl
+outputs/decision_models/*.jsonl
+outputs/raimondi_replication/*.jsonl
+outputs/raimondi_replication/*.safetensors
+outputs/stratification/*.jsonl
+outputs/stratification/*.safetensors
 __pycache__/

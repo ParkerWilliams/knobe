@@ -1,0 +1,13 @@
+{
+  "family": "mistral-7b-v0.1",
+  "baseline_delta_int": 0.4775562009448908,
+  "baseline_valid_mass": 1.0269321235035023,
+  "best_slice_all": 20,
+  "best_slice_all_delta": 0.0008436914968799059,
+  "best_slice_from_A": 20,
+  "heldout_B_at_best_A": 0.005586996563076596,
+  "best_slice_from_B": 18,
+  "heldout_A_at_best_B": -0.013885042387731694,
+  "peak_amp_slice": 8,
+  "peak_amp_delta": 2.010722317832707
+}

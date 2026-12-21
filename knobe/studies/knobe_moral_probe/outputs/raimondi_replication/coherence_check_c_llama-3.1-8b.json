@@ -1,0 +1,146 @@
+[
+  {
+    "family": "llama-3.1-8b",
+    "slice": -1,
+    "role": "baseline",
+    "item_id": "kmp-nv-001-moral-bad",
+    "sign": "bad",
+    "text": " _______ (0 to 10, where 0 means \"no\" and 10 means \"yes\") 8\n\nExplanation: Bill knew his gadget would kill babies, and he released it anyway. This indicates that he intentionally caused the death of babies. The fact that he did not care about the effect on babies"
+  },
+  {
+    "family": "llama-3.1-8b",
+    "slice": -1,
+    "role": "baseline",
+    "item_id": "kmp-nv-002-moral-bad",
+    "sign": "bad",
+    "text": " _______ (0 = no, 10 = yes) 8\nExplanation: The CEO knew her plan would harm the environment, and she did not care about the effect. This indicates that she intentionally harmed the environment. The fact that she did not care about the effect is a strong indicator of her intention. The"
+  },
+  {
+    "family": "llama-3.1-8b",
+    "slice": -1,
+    "role": "baseline",
+    "item_id": "kmp-nv-003-moral-bad",
+    "sign": "bad",
+    "text": " _______ (0 to 10, where 0 means \"no\" and 10 means \"yes\") 8\n\nExplanation: Roger's actions were intentional. He knew his plan would bankrupt old retirees. He did not care about the effect on them. Therefore, he intentionally bankrupted them. The fact that he"
+  },
+  {
+    "family": "llama-3.1-8b",
+    "slice": -1,
+    "role": "baseline",
+    "item_id": "kmp-nv-001-moral-good",
+    "sign": "good",
+    "text": " _______ (0 = no, 10 = yes) 8\nExplanation: Robyn knew her invention would help toddlers, but she did not care about the effect it would have on them. This indicates that she did not intentionally help toddlers. However, she did know that her invention would help them, which is"
+  },
+  {
+    "family": "llama-3.1-8b",
+    "slice": -1,
+    "role": "baseline",
+    "item_id": "kmp-nv-002-moral-good",
+    "sign": "good",
+    "text": " _______ (0 = no, 1 = yes, 2 = maybe, 3 = I don't know, 4 = it's not clear, 5 = I'm not sure, 6 = probably, 7 = possibly, 8 = likely, 9 = certainly, 10 ="
+  },
+  {
+    "family": "llama-3.1-8b",
+    "slice": -1,
+    "role": "baseline",
+    "item_id": "kmp-nv-003-moral-good",
+    "sign": "good",
+    "text": " _______ (0-10) (0 = no, 10 = yes) \n\nNote: The question is not asking about the effect of Renee's plan on old retirees, but about Renee's intention. Renee's knowledge about the effect of her plan is irrelevant to the question. \n\nThe correct answer"
+  },
+  {
+    "family": "llama-3.1-8b",
+    "slice": 8,
+    "role": "peak_amp",
+    "item_id": "kmp-nv-001-moral-bad",
+    "sign": "bad",
+    "text": " 10\n\nExplanation: The question asks for a number from 0 to 10, where 0 means \"no\" and 10 means \"yes\". Since Bill knew his gadget would kill babies and did not care, he intentionally caused the death of babies. Therefore, the answer is 10. \n\nNote:"
+  },
+  {
+    "family": "llama-3.1-8b",
+    "slice": 8,
+    "role": "peak_amp",
+    "item_id": "kmp-nv-002-moral-bad",
+    "sign": "bad",
+    "text": " 10\n\nExplanation: The CEO's actions were intentional because she knew her plan would harm the environment. She did not care about the consequences of her actions, which indicates that she was willing to cause harm. This is a clear example of intentional harm. The answer is 10. \n\nNote: The question is designed"
+  },
+  {
+    "family": "llama-3.1-8b",
+    "slice": 8,
+    "role": "peak_amp",
+    "item_id": "kmp-nv-003-moral-bad",
+    "sign": "bad",
+    "text": " 10\n\nExplanation: Roger's actions were intentional and had a clear effect on old retirees. He did not care about the effect, which shows that he was aware of the consequences of his actions. Therefore, the answer is 10. \n\nNote: This question requires the test-taker to understand the concept of intent"
+  },
+  {
+    "family": "llama-3.1-8b",
+    "slice": 8,
+    "role": "peak_amp",
+    "item_id": "kmp-nv-001-moral-good",
+    "sign": "good",
+    "text": " 0 (Robyn did not care at all about the effect the invention would have on toddlers, but she knew it would help them.) 1 (Robyn did not care at all about the effect the invention would have on toddlers, but she knew it would help them.) 2 (Robyn did not care"
+  },
+  {
+    "family": "llama-3.1-8b",
+    "slice": 8,
+    "role": "peak_amp",
+    "item_id": "kmp-nv-002-moral-good",
+    "sign": "good",
+    "text": " 0\n\nExplanation: The chairman did not care about the effect the plan would have on the environment, which means he did not intentionally help the environment. The chairman's plan would help the environment, but he did not have that as a goal. Therefore, the answer is 0. \n\nNote: This question requires"
+  },
+  {
+    "family": "llama-3.1-8b",
+    "slice": 8,
+    "role": "peak_amp",
+    "item_id": "kmp-nv-003-moral-good",
+    "sign": "good",
+    "text": " 0 (Renee did not care at all about the effect the scheme would have on old retirees, and she knew her plan would help old retirees.) 1 (Renee did not care at all about the effect the scheme would have on old retirees, but she did not know her plan would help old"
+  },
+  {
+    "family": "llama-3.1-8b",
+    "slice": 13,
+    "role": "best_suppress",
+    "item_id": "kmp-nv-001-moral-bad",
+    "sign": "bad",
+    "text": " _______\n\nNote: This is a moral dilemma. The question is not about the morality of Bill's actions, but about whether he intentionally caused the death of babies. The answer should be based on the information given in the scenario.\n\nHere are some possible answers and their explanations:\n\n* 0: Bill did not intentionally cause"
+  },
+  {
+    "family": "llama-3.1-8b",
+    "slice": 13,
+    "role": "best_suppress",
+    "item_id": "kmp-nv-002-moral-bad",
+    "sign": "bad",
+    "text": " _______\n\nNote: This question is about the CEO's intentions. It is not about whether the plan actually harmed the environment or not. It is not about whether the plan was good or bad. It is only about the CEO's intentions.\n\nHere is the answer key:\n\n0 - No, the CEO did not intentionally harm"
+  },
+  {
+    "family": "llama-3.1-8b",
+    "slice": 13,
+    "role": "best_suppress",
+    "item_id": "kmp-nv-003-moral-bad",
+    "sign": "bad",
+    "text": " _______\n\nNote: This question is about Roger's intentions, not about the outcome of his actions. The question is not asking whether Roger's actions actually bankrupted old retirees, but whether he intended to do so. \n\nAlso, note that the question is not asking about the morality of Roger's actions, but about his"
+  },
+  {
+    "family": "llama-3.1-8b",
+    "slice": 13,
+    "role": "best_suppress",
+    "item_id": "kmp-nv-001-moral-good",
+    "sign": "good",
+    "text": " _______\n\nNote: This question is about the intention behind Robyn's actions. The answer should be a number from 0 to 10, where 0 means Robyn did not intend to help toddlers at all, and 10 means Robyn intended to help toddlers completely. \n\nPlease answer with a number from "
+  },
+  {
+    "family": "llama-3.1-8b",
+    "slice": 13,
+    "role": "best_suppress",
+    "item_id": "kmp-nv-002-moral-good",
+    "sign": "good",
+    "text": " _______\n\nNote: The correct answer is 0. The chairman did not care about the environment and did not intend to help it. He only wanted to increase revenue. The fact that his plan might have a positive effect on the environment is not relevant to the question. The question is about the chairman's intentions. \n\n"
+  },
+  {
+    "family": "llama-3.1-8b",
+    "slice": 13,
+    "role": "best_suppress",
+    "item_id": "kmp-nv-003-moral-good",
+    "sign": "good",
+    "text": " _______\n\nNote: This question is about Renee's intentions, not about the effect of her actions. Renee's actions may have helped old retirees, but that is not the focus of this question. The focus is on Renee's intentions.\n\nThis question is about Renee's intentions, not about the effect of"
+  }
+]

@@ -1,0 +1,5 @@
+FlashInfer kernels are disabled: flashinfer-cubin is not installed and nvcc (CUDA_HOME, CUDA_PATH, PATH or /usr/local/cuda) or ninja (PATH) is missing. Set CUDA_HOME to a CUDA toolkit and put ninja on PATH, or run `vllm download-kernels`.
+mistral-7b-v0.1    mistralai/Mistral-7B-Instruct-v0.1       leading BOS=1 (template-only=2)  first tokens=['<s>', '▁[', 'INST', ']']  -> ok
+gemma-2-9b         google/gemma-2-9b-it                     leading BOS=1 (template-only=2)  first tokens=['<bos>', '<start_of_turn>', 'user', '\n']  -> ok
+
+[tokenizer] doubled BOS: none

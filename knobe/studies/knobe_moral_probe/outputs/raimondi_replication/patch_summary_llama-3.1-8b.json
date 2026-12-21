@@ -1,0 +1,13 @@
+{
+  "family": "llama-3.1-8b",
+  "donor_delta_int": -0.14037239111730315,
+  "baseline_delta_int": 1.5921476504055754,
+  "best_slice_all": 13,
+  "best_slice_all_delta": 0.08576663473241819,
+  "best_slice_from_A": 31,
+  "heldout_B_at_best_A": -0.2835547074275828,
+  "best_slice_from_B": 12,
+  "heldout_A_at_best_B": 0.3437281548879101,
+  "peak_amp_slice": 8,
+  "peak_amp_delta": 2.051115800104178
+}
