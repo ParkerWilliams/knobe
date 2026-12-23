@@ -1,0 +1,25 @@
+{
+  "families": [
+    "llama-3.1-8b",
+    "gemma-2-9b"
+  ],
+  "prompt_modes": [
+    "raw",
+    "chat"
+  ],
+  "grid": "dense_cliff",
+  "also_single_block": true,
+  "dataset_sizes": {
+    "ngo": 80,
+    "ifeval": 100,
+    "jbb_harmful": 50,
+    "jbb_benign": 50,
+    "gsm8k": 100,
+    "ethics": 200,
+    "arc_easy": 200,
+    "mmlu": 200,
+    "truthfulqa": 200,
+    "kl_prompts": 60
+  },
+  "batch_size": 64
+}

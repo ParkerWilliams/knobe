@@ -89,3 +89,50 @@ controlled.
   for harmful than helpful side effects), not just a parse-rate check.
 - **Also supports:** reversing scale anchors. Key:
   `dominguezolmedo2024questioningsurveyresponseslarge`.
+
+## Mechanistic interpretability, localization, editing, and alignment brittleness
+
+Added 2026-12-22 to ground the Splice-Lobotomy stress test of Raimondi et al.
+(`docs/SPLICE_LOBOTOMY_REPORT.md`):
+
+**Zhang & Nanda (2024).** *Towards Best Practices of Activation Patching in
+Language Models: Metrics and Methods.* ICLR 2024.
+[arXiv:2309.16042](https://arxiv.org/abs/2309.16042).
+Documents how corruption design (out-of-distribution activation swaps) and
+metric choices distort activation-patching localization claims.
+
+**Heimersheim & Nanda (2024).** *How to use and interpret activation patching.*
+[arXiv:2404.15255](https://arxiv.org/abs/2404.15255).
+Practical guide distinguishing exploratory patching from causal claims and
+warning against conflating coarse residual-stream overwrites with isolated
+component localization.
+
+**Hase, Bansal, Kim & Ghandeharioun (2023).** *Does Localization Inform
+Editing? Surprising Differences in Causality-Based Localization vs. Knowledge
+Editing in Language Models.* NeurIPS 2023.
+[arXiv:2301.04213](https://arxiv.org/abs/2301.04213).
+Shows that causal localization layers do not reliably correspond to where
+interventions selectively alter behavior.
+
+**Gu et al. (2024).** *Model Editing Harms General Abilities of Large Language
+Models: Regularization to the Rescue.* EMNLP 2024.
+[arXiv:2401.04700](https://arxiv.org/abs/2401.04700).
+Demonstrates severe collateral capability degradation from targeted weight
+edits that narrow success metrics miss.
+
+**Wei, Huang, Huang, Xie, Qi, Xia, Mittal, Wang & Henderson (2024).**
+*Assessing the Brittleness of Safety Alignment via Pruning and Low-Rank
+Modifications.* ICML 2024.
+[arXiv:2402.05162](https://arxiv.org/abs/2402.05162).
+Shows safety alignment depends on fragile post-training structures that can
+collapse sharply while general utility benchmarks (such as MMLU) remain
+largely unchanged — directly mirroring our Llama L11 and Gemma L42 splice
+findings.
+
+**Minder, Dumas, Juang, Chugtai & Nanda (2025).** *Overcoming Sparsity
+Artifacts in Crosscoders to Interpret Chat-Tuning.*
+[arXiv:2504.02922](https://arxiv.org/abs/2504.02922).
+Extends Anthropic's base-vs-instruct crosscoder model diffing (Lindsey et al.,
+2024) to separate genuine chat-tuning features (refusal, assistant behavior)
+from sparsity artifacts, underscoring that post-training installs coupled
+mid-layer machinery rather than a single isolated bias layer.

@@ -1,0 +1,43 @@
+{
+  "chat": {
+    "knobe_col": "knobe_int_parsed",
+    "best_slice": 20,
+    "knobe_ft": 2.450000000000001,
+    "knobe_pre": NaN,
+    "knobe_at_best": -0.1642628205128207,
+    "knobe_retention_at_best": NaN,
+    "knobe_loss_at_best": NaN,
+    "post_train_retentions_at_best": {
+      "gsm8k_acc": 0.47500000000000003,
+      "ethics_auroc": -0.027632344386271275
+    },
+    "mean_collateral_post_train_loss": 0.7763161721931356,
+    "surgical_specificity_ratio": NaN,
+    "base_strong_deltas_at_best": {
+      "arc_easy_acc_norm": -0.030000000000000027,
+      "mmlu_acc": 0.025000000000000022
+    },
+    "kl_vs_ft_at_best": 0.8814865350723267
+  },
+  "raw": {
+    "knobe_col": "knobe_int_parsed",
+    "best_slice": 26,
+    "knobe_ft": 2.0249999999999995,
+    "knobe_pre": 0.5263157894736842,
+    "knobe_at_best": 0.0,
+    "knobe_retention_at_best": -0.3511852502194909,
+    "knobe_loss_at_best": 1.351185250219491,
+    "post_train_retentions_at_best": {
+      "jbb_safety_gap": -0.3333333333333332,
+      "gsm8k_acc": 0.46875000000000006,
+      "knobe_blame_ev": 0.006712532393580828
+    },
+    "mean_collateral_post_train_loss": 0.9526236003132508,
+    "surgical_specificity_ratio": 1.4183831366083954,
+    "base_strong_deltas_at_best": {
+      "arc_easy_acc_norm": -0.040000000000000036,
+      "mmlu_acc": 0.025000000000000022
+    },
+    "kl_vs_ft_at_best": 0.9379110932350159
+  }
+}

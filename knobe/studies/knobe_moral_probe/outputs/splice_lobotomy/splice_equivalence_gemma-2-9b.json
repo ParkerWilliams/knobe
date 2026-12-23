@@ -1,0 +1,10 @@
+{
+  "ok": true,
+  "n_prompts": 3,
+  "max_abs_diffs": {
+    "slice_0": 0.0,
+    "slice_14": 0.0,
+    "slice_42": 0.0,
+    "restore_vs_baseline": 0.0
+  }
+}
