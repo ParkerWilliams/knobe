@@ -22,6 +22,7 @@ sys.path.insert(0, str(STUDY_DIR))
 sys.path.insert(0, str(STUDY_DIR / "tools"))
 
 from build_control_stimuli import transform_ngo_unforeseen, transform_sig_open_knowledge  # noqa: E402
+from build_modern_specificity_report import build_reports as build_exp3_reports  # noqa: E402
 from kmp.items import design_problems, load_items  # noqa: E402
 from run_modern_specificity import (  # noqa: E402
     DATASET_SPECS,
@@ -174,6 +175,19 @@ class TestModernSpecificityPipeline(unittest.TestCase):
             self.assertLess(abs(esee_stated["beta_obs"]), 0.3)
             open_vs_st = ok[(ok["condition"] == "open_vs_stated") & (ok["qkey"] == "knowledge")].iloc[0]
             self.assertGreater(open_vs_st["beta_obs"], 1.5)
+
+            # End-to-end report generation check
+            (out_dir / "modern_specificity_meta.json").write_text(
+                json.dumps({"total_rows": len(df), "parse_rate_overall": 1.0, "sum_reported_cost_usd": 4.25}),
+                encoding="utf-8",
+            )
+            rep_dir = Path(tmp) / "docs"
+            md_p, html_p = build_exp3_reports(out_dir, rep_dir)
+            md_txt = md_p.read_text(encoding="utf-8")
+            html_txt = html_p.read_text(encoding="utf-8")
+            self.assertIn("qwen4-35b-a3b", md_txt)
+            self.assertGreaterEqual(html_txt.count("<svg"), 4)
+            self.assertNotIn("NaN", html_txt)
 
 
 if __name__ == "__main__":
