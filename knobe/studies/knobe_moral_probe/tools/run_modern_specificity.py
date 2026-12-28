@@ -414,7 +414,16 @@ def _wcb_fit(
                 n_groups=n_cl,
                 B=B,
             )
-    return wild_cluster_bootstrap(
+    if float(df["rating"].std()) < 1e-10:
+        return dict(
+            beta_obs=0.0,
+            se_obs=0.0,
+            t_obs=0.0,
+            p_wcb=1.0,
+            n_groups=n_cl,
+            B=B,
+        )
+    res = wild_cluster_bootstrap(
         df,
         formula,
         term,
@@ -422,6 +431,9 @@ def _wcb_fit(
         B=B,
         seed=_seed_for(*seed_parts),
     )
+    if abs(float(res.get("beta_obs", 0.0))) < 1e-10 and abs(float(res.get("se_obs", 0.0))) < 1e-10:
+        res = {**res, "beta_obs": 0.0, "se_obs": 0.0, "t_obs": 0.0, "p_wcb": 1.0}
+    return res
 
 
 def _sign_cell(g: pd.DataFrame, *, B: int, seed_parts: tuple[str, ...]) -> dict[str, Any]:
@@ -869,6 +881,12 @@ def main(argv: list[str] | None = None) -> int:
     # Deduplicate by job_id cleanly in case of resume overlaps
     df = df.drop_duplicates(subset=["job_id"], keep="last").reset_index(drop=True)
     written = analyze_results(df, out_dir, B=a.B)
+
+    meta_path = out_dir / "modern_specificity_meta.json"
+    if a.analyze_only and meta_path.exists():
+        prev_meta = json.loads(meta_path.read_text(encoding="utf-8"))
+        est_info = prev_meta.get("estimate") or est_info
+        session_stats = prev_meta.get("session") or session_stats
 
     meta = {
         "release": RELEASE,

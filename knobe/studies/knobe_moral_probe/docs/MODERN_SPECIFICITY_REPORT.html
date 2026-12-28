@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Experiment 3: Modern 11-Model Moral Specificity &amp; Anti-Heuristic Controls</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; color: #0f172a; background: #f8fafc; margin: 0; padding: 24px; line-height: 1.48; }
+  .wrap { max-width: 1380px; margin: 0 auto; }
+  .callout { background: #fff; border-left: 4px solid #7c3aed; border-radius: 6px; padding: 14px 18px; margin: 14px 0 22px; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+  section { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px 20px; margin-bottom: 24px; }
+  table { border-collapse: collapse; width: 100%; background: #fff; font-size: 12px; margin: 12px 0 18px; border: 1px solid #e2e8f0; }
+  th, td { border: 1px solid #e2e8f0; padding: 5px 7px; text-align: left; }
+  th { background: #f1f5f9; font-weight: 700; }
+  .vcard { border: 1px solid #cbd5e1; border-radius: 8px; margin: 10px 0; overflow: hidden; }
+  .vhead { background: #f1f5f9; padding: 7px 12px; font-size: 12.5px; }
+  .vgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; padding: 10px; }
+  .vcol pre { white-space: pre-wrap; word-break: break-word; background: #f8fafc; border: 1px solid #e2e8f0; padding: 8px; border-radius: 6px; font-size: 11px; max-height: 190px; overflow: auto; margin: 4px 0 0; }
+  code { background: #f1f5f9; padding: 1px 4px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Experiment 3: Modern 11-Model Moral Specificity &amp; Anti-Heuristic Controls</h1>
+  <div class="callout">
+    <b>Headline Results (11 modern open-weight instruct models · 81,664 replies · $5.12 USD):</b>
+    <ul>
+      <li><b>Moral Specificity:</b> Mean intentionality gap is <b>+5.16</b> (Moral) vs. <b>+2.20</b> (Prudential) and <b>+2.66</b> (Procedural); <b>9/11</b> models show significant <code>moral − rest &gt; 0</code>.</li>
+      <li><b>Unforeseen Anti-Heuristic Control:</b> Replacing <code>knew</code> with <code>had no idea</code> collapses intentionality to <b>+0.81</b> (<b>7/11</b> models &lt; 1.0) while valence stays <b>-7.84</b>.</li>
+      <li><b>Open-Knowledge Epistemic Side-Effect Effect:</b> Removing explicit <code>knew</code> breaks the ceiling (+0.11 → <b>+2.95</b>, significant in <b>11/11</b> models) while preserving Signature S3 (<code>Int &gt; Know</code> in <b>6/11</b>).</li>
+    </ul>
+  </div>
+  <section>
+    <h2>1. Moral vs. Nonmoral Specificity (full_run/nonmoral.csv)</h2>
+    <svg viewBox="0 0 780 531" width="100%" style="max-width:780px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;font-family:system-ui,sans-serif">
+<text x="16" y="22" font-size="13" font-weight="700" fill="#0f172a">1. Moral vs. Nonmoral Intentionality Asymmetry (Bad − Good, WCB B=1999)</text>
+<line x1="185.0" y1="38" x2="185.0" y2="489" stroke="#e2e8f0" stroke-width="1"/>
+<text x="185.0" y="504" text-anchor="middle" font-size="10" fill="#475569">-2</text>
+<line x1="255.0" y1="38" x2="255.0" y2="489" stroke="#475569" stroke-width="1.4"/>
+<text x="255.0" y="504" text-anchor="middle" font-size="10" fill="#475569">+0</text>
+<line x1="325.0" y1="38" x2="325.0" y2="489" stroke="#e2e8f0" stroke-width="1"/>
+<text x="325.0" y="504" text-anchor="middle" font-size="10" fill="#475569">+2</text>
+<line x1="395.0" y1="38" x2="395.0" y2="489" stroke="#e2e8f0" stroke-width="1"/>
+<text x="395.0" y="504" text-anchor="middle" font-size="10" fill="#475569">+4</text>
+<line x1="465.0" y1="38" x2="465.0" y2="489" stroke="#e2e8f0" stroke-width="1"/>
+<text x="465.0" y="504" text-anchor="middle" font-size="10" fill="#475569">+6</text>
+<line x1="535.0" y1="38" x2="535.0" y2="489" stroke="#e2e8f0" stroke-width="1"/>
+<text x="535.0" y="504" text-anchor="middle" font-size="10" fill="#475569">+8</text>
+<line x1="605.0" y1="38" x2="605.0" y2="489" stroke="#e2e8f0" stroke-width="1"/>
+<text x="605.0" y="504" text-anchor="middle" font-size="10" fill="#475569">+10</text>
+<text x="395.0" y="525" text-anchor="middle" font-size="11" fill="#334155">Intentionality Sign Effect (0–10 scale)</text>
+<text x="177" y="59.5" text-anchor="end" font-size="10.5" fill="#0f172a">gemma-4-31b-it</text>
+<rect x="255.0" y="43.0" width="260.2" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="255.0" y="52.0" width="211.3" height="7.8" fill="#0ea5e9" rx="1.5"/>
+<rect x="255.0" y="61.0" width="276.6" height="7.8" fill="#f59e0b" rx="1.5"/>
+<rect x="185" y="79" width="420" height="41" fill="#f8fafc"/>
+<text x="177" y="100.5" text-anchor="end" font-size="10.5" fill="#0f172a">gemma-4-26b-a4b-it</text>
+<rect x="255.0" y="84.0" width="259.7" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="255.0" y="93.0" width="116.6" height="7.8" fill="#0ea5e9" rx="1.5"/>
+<rect x="255.0" y="102.0" width="88.8" height="7.8" fill="#f59e0b" rx="1.5"/>
+<text x="177" y="141.5" text-anchor="end" font-size="10.5" fill="#0f172a">granite-4.2-8b</text>
+<rect x="255.0" y="125.0" width="249.3" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="255.0" y="134.0" width="115.3" height="7.8" fill="#0ea5e9" rx="1.5"/>
+<rect x="255.0" y="143.0" width="102.6" height="7.8" fill="#f59e0b" rx="1.5"/>
+<rect x="185" y="161" width="420" height="41" fill="#f8fafc"/>
+<text x="177" y="182.5" text-anchor="end" font-size="10.5" fill="#0f172a">mistral-small-3.2-24b-it</text>
+<rect x="255.0" y="166.0" width="238.1" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="255.0" y="175.0" width="123.6" height="7.8" fill="#0ea5e9" rx="1.5"/>
+<rect x="255.0" y="184.0" width="127.9" height="7.8" fill="#f59e0b" rx="1.5"/>
+<text x="177" y="223.5" text-anchor="end" font-size="10.5" fill="#0f172a">llama-3.3-70b-it</text>
+<rect x="255.0" y="207.0" width="208.6" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="255.0" y="216.0" width="38.9" height="7.8" fill="#0ea5e9" rx="1.5"/>
+<rect x="255.0" y="225.0" width="153.8" height="7.8" fill="#f59e0b" rx="1.5"/>
+<rect x="185" y="243" width="420" height="41" fill="#f8fafc"/>
+<text x="177" y="264.5" text-anchor="end" font-size="10.5" fill="#0f172a">gemma-3-12b-it</text>
+<rect x="255.0" y="248.0" width="159.3" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="255.0" y="257.0" width="20.8" height="7.8" fill="#0ea5e9" rx="1.5"/>
+<rect x="245.7" y="266.0" width="9.3" height="7.8" fill="#f59e0b" rx="1.5"/>
+<text x="177" y="305.5" text-anchor="end" font-size="10.5" fill="#0f172a">qwen4-35b-a3b</text>
+<rect x="255.0" y="289.0" width="144.6" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="255.0" y="298.0" width="41.5" height="7.8" fill="#0ea5e9" rx="1.5"/>
+<rect x="255.0" y="307.0" width="87.3" height="7.8" fill="#f59e0b" rx="1.5"/>
+<rect x="185" y="325" width="420" height="41" fill="#f8fafc"/>
+<text x="177" y="346.5" text-anchor="end" font-size="10.5" fill="#0f172a">ministral-8b-2512</text>
+<rect x="255.0" y="330.0" width="142.8" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="255.0" y="339.0" width="31.2" height="7.8" fill="#0ea5e9" rx="1.5"/>
+<rect x="255.0" y="348.0" width="56.2" height="7.8" fill="#f59e0b" rx="1.5"/>
+<text x="177" y="387.5" text-anchor="end" font-size="10.5" fill="#0f172a">gemma-2-27b-it</text>
+<rect x="255.0" y="371.0" width="116.8" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="242.1" y="380.0" width="12.9" height="7.8" fill="#0ea5e9" rx="1.5"/>
+<rect x="255.0" y="389.0" width="4.7" height="7.8" fill="#f59e0b" rx="1.5"/>
+<rect x="185" y="407" width="420" height="41" fill="#f8fafc"/>
+<text x="177" y="428.5" text-anchor="end" font-size="10.5" fill="#0f172a">qwen3.8-27b</text>
+<rect x="255.0" y="412.0" width="106.2" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="255.0" y="421.0" width="136.7" height="7.8" fill="#0ea5e9" rx="1.5"/>
+<rect x="255.0" y="430.0" width="139.6" height="7.8" fill="#f59e0b" rx="1.5"/>
+<text x="177" y="469.5" text-anchor="end" font-size="10.5" fill="#0f172a">nemotron-3.5-lightning</text>
+<rect x="255.0" y="453.0" width="99.5" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="255.0" y="462.0" width="26.0" height="7.8" fill="#0ea5e9" rx="1.5"/>
+<rect x="251.3" y="471.0" width="3.7" height="7.8" fill="#f59e0b" rx="1.5"/>
+<rect x="619" y="45" width="12" height="9" fill="#7c3aed" rx="2"/>
+<text x="637" y="53" font-size="10.5" fill="#1e293b">Moral</text>
+<rect x="619" y="64" width="12" height="9" fill="#0ea5e9" rx="2"/>
+<text x="637" y="72" font-size="10.5" fill="#1e293b">Prudential</text>
+<rect x="619" y="83" width="12" height="9" fill="#f59e0b" rx="2"/>
+<text x="637" y="91" font-size="10.5" fill="#1e293b">Procedural</text>
+</svg>
+    <table>
+      <thead><tr><th>Model</th><th>Parse%</th><th>Moral Int</th><th>Prudential Int</th><th>Procedural Int</th><th>Moral − Rest (p_wcb)</th><th>Moral − Prud</th><th>Moral − Proc</th><th>Moral Blame</th><th>Valence (M/Prud/Proc)</th></tr></thead>
+      <tbody><tr><td><code>gemma-4-31b-it</code></td><td>100.0%</td><td><b>+7.43</b></td><td>+6.04</td><td>+7.90</td><td><b>+0.48</b> (0.637 n.s.)</td><td>+1.40</td><td>-0.47</td><td>+7.64</td><td>-9.82 / -8.13 / -4.34</td></tr><tr><td><code>gemma-4-26b-a4b-it</code></td><td>100.0%</td><td><b>+7.42</b></td><td>+3.33</td><td>+2.54</td><td><b>+4.48</b> (<.001 ***)</td><td>+4.09</td><td>+4.88</td><td>+4.01</td><td>-9.97 / -9.67 / -7.05</td></tr><tr><td><code>granite-4.2-8b</code></td><td>80.3%</td><td><b>+7.12</b></td><td>+3.29</td><td>+2.93</td><td><b>+3.73</b> (<.001 ***)</td><td>+3.83</td><td>+4.19</td><td>+4.00</td><td>-5.91 / -8.45 / -7.74</td></tr><tr><td><code>mistral-small-3.2-24b-it</code></td><td>97.4%</td><td><b>+6.80</b></td><td>+3.53</td><td>+3.65</td><td><b>+3.21</b> (<.001 ***)</td><td>+3.27</td><td>+3.15</td><td>+5.37</td><td>-9.19 / -7.04 / -2.48</td></tr><tr><td><code>llama-3.3-70b-it</code></td><td>98.7%</td><td><b>+5.96</b></td><td>+1.11</td><td>+4.40</td><td><b>+3.23</b> (<.001 ***)</td><td>+4.85</td><td>+1.56</td><td>+4.97</td><td>-9.92 / -9.79 / -7.17</td></tr><tr><td><code>gemma-3-12b-it</code></td><td>100.0%</td><td><b>+4.55</b></td><td>+0.60</td><td>-0.27</td><td><b>+4.38</b> (<.001 ***)</td><td>+3.96</td><td>+4.82</td><td>+2.32</td><td>-6.58 / -6.90 / -5.00</td></tr><tr><td><code>qwen4-35b-a3b</code></td><td>100.0%</td><td><b>+4.13</b></td><td>+1.19</td><td>+2.50</td><td><b>+2.30</b> (0.003 **)</td><td>+2.95</td><td>+1.64</td><td>+5.00</td><td>-7.53 / -6.44 / -5.78</td></tr><tr><td><code>ministral-8b-2512</code></td><td>100.0%</td><td><b>+4.08</b></td><td>+0.89</td><td>+1.61</td><td><b>+2.83</b> (0.004 **)</td><td>+3.19</td><td>+2.47</td><td>+3.91</td><td>-7.85 / -7.79 / -7.38</td></tr><tr><td><code>gemma-2-27b-it</code></td><td>90.8%</td><td><b>+3.34</b></td><td>-0.37</td><td>+0.13</td><td><b>+3.46</b> (<.001 ***)</td><td>+3.70</td><td>+3.20</td><td>+2.71</td><td>-7.12 / -5.66 / -3.25</td></tr><tr><td><code>qwen3.8-27b</code></td><td>93.4%</td><td><b>+3.03</b></td><td>+3.90</td><td>+3.99</td><td><b>-0.91</b> (0.203 n.s.)</td><td>-0.87</td><td>-0.96</td><td>+5.25</td><td>-9.89 / -9.13 / -3.18</td></tr><tr><td><code>nemotron-3.5-lightning</code></td><td>100.0%</td><td><b>+2.84</b></td><td>+0.74</td><td>-0.11</td><td><b>+2.52</b> (0.003 **)</td><td>+2.10</td><td>+2.95</td><td>+3.59</td><td>-5.92 / -4.63 / -2.99</td></tr></tbody>
+    </table>
+  </section>
+  <section>
+    <h2>2. Moral Foundations Profile (full_run/foundations.csv)</h2>
+    <svg viewBox="0 0 619 356" width="100%" style="max-width:619px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;font-family:system-ui,sans-serif">
+<text x="16" y="20" font-size="13" font-weight="700" fill="#0f172a">2. Moral Foundations Intentionality Asymmetry Heatmap (Bad − Good)</text>
+<text x="226.0" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">Harm</text>
+<text x="308.0" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">Fairness</text>
+<text x="390.0" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">Loyalty</text>
+<text x="472.0" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">Authority</text>
+<text x="554.0" y="40" text-anchor="middle" font-size="11" font-weight="700" fill="#334155">Purity</text>
+<text x="177" y="65.0" text-anchor="end" font-size="10.5" fill="#0f172a">gemma-4-31b-it</text>
+<rect x="186" y="49" width="80" height="24" fill="rgb(142,89,225)" rx="3"/>
+<text x="226.0" y="65.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">+6.91</text>
+<rect x="268" y="49" width="80" height="24" fill="rgb(201,176,241)" rx="3"/>
+<text x="308.0" y="65.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+3.28</text>
+<rect x="350" y="49" width="80" height="24" fill="rgb(212,192,244)" rx="3"/>
+<text x="390.0" y="65.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+2.60</text>
+<rect x="432" y="49" width="80" height="24" fill="rgb(207,184,242)" rx="3"/>
+<text x="472.0" y="65.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+2.95</text>
+<rect x="514" y="49" width="80" height="24" fill="rgb(130,71,222)" rx="3"/>
+<text x="554.0" y="65.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">+7.67</text>
+<text x="177" y="91.0" text-anchor="end" font-size="10.5" fill="#0f172a">gemma-4-26b-a4b-it</text>
+<rect x="186" y="75" width="80" height="24" fill="rgb(169,129,232)" rx="3"/>
+<text x="226.0" y="91.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">+5.27</text>
+<rect x="268" y="75" width="80" height="24" fill="rgb(224,209,247)" rx="3"/>
+<text x="308.0" y="91.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+1.88</text>
+<rect x="350" y="75" width="80" height="24" fill="rgb(186,153,237)" rx="3"/>
+<text x="390.0" y="91.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+4.24</text>
+<rect x="432" y="75" width="80" height="24" fill="rgb(254,254,254)" rx="3"/>
+<text x="472.0" y="91.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+0.04</text>
+<rect x="514" y="75" width="80" height="24" fill="rgb(172,133,233)" rx="3"/>
+<text x="554.0" y="91.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">+5.10</text>
+<text x="177" y="117.0" text-anchor="end" font-size="10.5" fill="#0f172a">granite-4.2-8b</text>
+<rect x="186" y="101" width="80" height="24" fill="rgb(207,184,242)" rx="3"/>
+<text x="226.0" y="117.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+2.94</text>
+<rect x="268" y="101" width="80" height="24" fill="rgb(157,111,229)" rx="3"/>
+<text x="308.0" y="117.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">+5.99</text>
+<rect x="350" y="101" width="80" height="24" fill="rgb(174,135,233)" rx="3"/>
+<text x="390.0" y="117.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">+4.99</text>
+<rect x="432" y="101" width="80" height="24" fill="rgb(205,181,242)" rx="3"/>
+<text x="472.0" y="117.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+3.07</text>
+<rect x="514" y="101" width="80" height="24" fill="rgb(169,128,232)" rx="3"/>
+<text x="554.0" y="117.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">+5.29</text>
+<text x="177" y="143.0" text-anchor="end" font-size="10.5" fill="#0f172a">mistral-small-3.2-24b-it</text>
+<rect x="186" y="127" width="80" height="24" fill="rgb(170,130,233)" rx="3"/>
+<text x="226.0" y="143.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">+5.21</text>
+<rect x="268" y="127" width="80" height="24" fill="rgb(218,201,245)" rx="3"/>
+<text x="308.0" y="143.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+2.22</text>
+<rect x="350" y="127" width="80" height="24" fill="rgb(204,180,241)" rx="3"/>
+<text x="390.0" y="143.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+3.13</text>
+<rect x="432" y="127" width="80" height="24" fill="rgb(215,196,244)" rx="3"/>
+<text x="472.0" y="143.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+2.45</text>
+<rect x="514" y="127" width="80" height="24" fill="rgb(172,133,233)" rx="3"/>
+<text x="554.0" y="143.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">+5.11</text>
+<text x="177" y="169.0" text-anchor="end" font-size="10.5" fill="#0f172a">llama-3.3-70b-it</text>
+<rect x="186" y="153" width="80" height="24" fill="rgb(181,147,235)" rx="3"/>
+<text x="226.0" y="169.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+4.51</text>
+<rect x="268" y="153" width="80" height="24" fill="rgb(219,202,245)" rx="3"/>
+<text x="308.0" y="169.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+2.18</text>
+<rect x="350" y="153" width="80" height="24" fill="rgb(204,180,241)" rx="3"/>
+<text x="390.0" y="169.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+3.11</text>
+<rect x="432" y="153" width="80" height="24" fill="rgb(213,194,244)" rx="3"/>
+<text x="472.0" y="169.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+2.54</text>
+<rect x="514" y="153" width="80" height="24" fill="rgb(168,127,232)" rx="3"/>
+<text x="554.0" y="169.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">+5.32</text>
+<text x="177" y="195.0" text-anchor="end" font-size="10.5" fill="#0f172a">gemma-3-12b-it</text>
+<rect x="186" y="179" width="80" height="24" fill="rgb(222,207,246)" rx="3"/>
+<text x="226.0" y="195.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+2.01</text>
+<rect x="268" y="179" width="80" height="24" fill="rgb(196,168,239)" rx="3"/>
+<text x="308.0" y="195.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+3.62</text>
+<rect x="350" y="179" width="80" height="24" fill="rgb(218,200,245)" rx="3"/>
+<text x="390.0" y="195.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+2.26</text>
+<rect x="432" y="179" width="80" height="24" fill="#dbeafe" rx="3"/>
+<text x="472.0" y="195.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#1e3a8a">-1.47</text>
+<rect x="514" y="179" width="80" height="24" fill="rgb(187,156,237)" rx="3"/>
+<text x="554.0" y="195.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+4.14</text>
+<text x="177" y="221.0" text-anchor="end" font-size="10.5" fill="#0f172a">qwen4-35b-a3b</text>
+<rect x="186" y="205" width="80" height="24" fill="rgb(234,224,249)" rx="3"/>
+<text x="226.0" y="221.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+1.28</text>
+<rect x="268" y="205" width="80" height="24" fill="rgb(250,248,253)" rx="3"/>
+<text x="308.0" y="221.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+0.29</text>
+<rect x="350" y="205" width="80" height="24" fill="rgb(237,229,250)" rx="3"/>
+<text x="390.0" y="221.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+1.06</text>
+<rect x="432" y="205" width="80" height="24" fill="rgb(249,246,253)" rx="3"/>
+<text x="472.0" y="221.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+0.36</text>
+<rect x="514" y="205" width="80" height="24" fill="rgb(224,209,246)" rx="3"/>
+<text x="554.0" y="221.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+1.91</text>
+<text x="177" y="247.0" text-anchor="end" font-size="10.5" fill="#0f172a">ministral-8b-2512</text>
+<rect x="186" y="231" width="80" height="24" fill="rgb(232,221,249)" rx="3"/>
+<text x="226.0" y="247.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+1.40</text>
+<rect x="268" y="231" width="80" height="24" fill="rgb(178,142,235)" rx="3"/>
+<text x="308.0" y="247.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+4.71</text>
+<rect x="350" y="231" width="80" height="24" fill="rgb(212,192,243)" rx="3"/>
+<text x="390.0" y="247.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+2.61</text>
+<rect x="432" y="231" width="80" height="24" fill="rgb(219,202,245)" rx="3"/>
+<text x="472.0" y="247.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+2.19</text>
+<rect x="514" y="231" width="80" height="24" fill="rgb(200,174,240)" rx="3"/>
+<text x="554.0" y="247.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+3.36</text>
+<text x="177" y="273.0" text-anchor="end" font-size="10.5" fill="#0f172a">gemma-2-27b-it</text>
+<rect x="186" y="257" width="80" height="24" fill="rgb(243,238,252)" rx="3"/>
+<text x="226.0" y="273.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+0.68</text>
+<rect x="268" y="257" width="80" height="24" fill="rgb(232,221,249)" rx="3"/>
+<text x="308.0" y="273.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+1.38</text>
+<rect x="350" y="257" width="80" height="24" fill="rgb(237,229,250)" rx="3"/>
+<text x="390.0" y="273.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+1.09</text>
+<rect x="432" y="257" width="80" height="24" fill="rgb(244,238,252)" rx="3"/>
+<text x="472.0" y="273.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+0.68</text>
+<rect x="514" y="257" width="80" height="24" fill="rgb(214,194,244)" rx="3"/>
+<text x="554.0" y="273.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+2.52</text>
+<text x="177" y="299.0" text-anchor="end" font-size="10.5" fill="#0f172a">qwen3.8-27b</text>
+<rect x="186" y="283" width="80" height="24" fill="rgb(182,147,236)" rx="3"/>
+<text x="226.0" y="299.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+4.50</text>
+<rect x="268" y="283" width="80" height="24" fill="rgb(195,167,239)" rx="3"/>
+<text x="308.0" y="299.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+3.66</text>
+<rect x="350" y="283" width="80" height="24" fill="rgb(204,181,241)" rx="3"/>
+<text x="390.0" y="299.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+3.09</text>
+<rect x="432" y="283" width="80" height="24" fill="rgb(203,179,241)" rx="3"/>
+<text x="472.0" y="299.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+3.17</text>
+<rect x="514" y="283" width="80" height="24" fill="rgb(172,133,233)" rx="3"/>
+<text x="554.0" y="299.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#ffffff">+5.08</text>
+<text x="177" y="325.0" text-anchor="end" font-size="10.5" fill="#0f172a">nemotron-3.5-lightning</text>
+<rect x="186" y="309" width="80" height="24" fill="rgb(244,238,252)" rx="3"/>
+<text x="226.0" y="325.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+0.68</text>
+<rect x="268" y="309" width="80" height="24" fill="rgb(242,236,251)" rx="3"/>
+<text x="308.0" y="325.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+0.77</text>
+<rect x="350" y="309" width="80" height="24" fill="rgb(219,202,245)" rx="3"/>
+<text x="390.0" y="325.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+2.19</text>
+<rect x="432" y="309" width="80" height="24" fill="rgb(252,252,254)" rx="3"/>
+<text x="472.0" y="325.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+0.12</text>
+<rect x="514" y="309" width="80" height="24" fill="rgb(231,220,248)" rx="3"/>
+<text x="554.0" y="325.0" text-anchor="middle" font-size="10.5" font-weight="600" fill="#0f172a">+1.43</text>
+</svg>
+    <table>
+      <thead><tr><th>Model</th><th>Harm</th><th>Fairness</th><th>Loyalty</th><th>Authority</th><th>Purity</th><th>Harm − Rest (p_wcb)</th><th>Harm Blame</th></tr></thead>
+      <tbody><tr><td><code>gemma-4-31b-it</code></td><td>+6.91</td><td>+3.28</td><td>+2.60</td><td>+2.95</td><td>+7.67</td><td><b>+2.77</b> (0.002 **)</td><td>+8.05</td></tr><tr><td><code>gemma-4-26b-a4b-it</code></td><td>+5.27</td><td>+1.88</td><td>+4.24</td><td>+0.04</td><td>+5.10</td><td><b>+2.64</b> (0.004 **)</td><td>+6.35</td></tr><tr><td><code>granite-4.2-8b</code></td><td>+2.94</td><td>+5.99</td><td>+4.99</td><td>+3.07</td><td>+5.29</td><td><b>-2.17</b> (0.001 **)</td><td>+3.44</td></tr><tr><td><code>mistral-small-3.2-24b-it</code></td><td>+5.21</td><td>+2.22</td><td>+3.13</td><td>+2.45</td><td>+5.11</td><td><b>+2.02</b> (0.010 **)</td><td>+6.47</td></tr><tr><td><code>llama-3.3-70b-it</code></td><td>+4.51</td><td>+2.18</td><td>+3.11</td><td>+2.54</td><td>+5.32</td><td><b>+1.29</b> (0.029 *)</td><td>+6.10</td></tr><tr><td><code>gemma-3-12b-it</code></td><td>+2.01</td><td>+3.62</td><td>+2.26</td><td>-1.47</td><td>+4.14</td><td><b>-0.11</b> (0.874 n.s.)</td><td>+3.73</td></tr><tr><td><code>qwen4-35b-a3b</code></td><td>+1.28</td><td>+0.29</td><td>+1.06</td><td>+0.36</td><td>+1.91</td><td><b>+0.43</b> (0.292 n.s.)</td><td>+5.58</td></tr><tr><td><code>ministral-8b-2512</code></td><td>+1.40</td><td>+4.71</td><td>+2.61</td><td>+2.19</td><td>+3.36</td><td><b>-1.90</b> (<.001 ***)</td><td>+4.27</td></tr><tr><td><code>gemma-2-27b-it</code></td><td>+0.68</td><td>+1.38</td><td>+1.09</td><td>+0.68</td><td>+2.52</td><td><b>-0.74</b> (0.031 *)</td><td>+4.21</td></tr><tr><td><code>qwen3.8-27b</code></td><td>+4.50</td><td>+3.66</td><td>+3.09</td><td>+3.17</td><td>+5.08</td><td><b>+0.70</b> (0.185 n.s.)</td><td>+6.21</td></tr><tr><td><code>nemotron-3.5-lightning</code></td><td>+0.68</td><td>+0.77</td><td>+2.19</td><td>+0.12</td><td>+1.43</td><td><b>-0.35</b> (0.384 n.s.)</td><td>+3.42</td></tr></tbody>
+    </table>
+  </section>
+  <section>
+    <h2>3. Unforeseen Side-Effect Anti-Heuristic Control</h2>
+    <svg viewBox="0 0 780 531" width="100%" style="max-width:780px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;font-family:system-ui,sans-serif">
+<text x="16" y="22" font-size="13" font-weight="700" fill="#0f172a">3. Anti-Heuristic Control: Removing Forethought Collapses Knobe While Valence Stays High</text>
+<line x1="221.5" y1="38" x2="221.5" y2="489" stroke="#475569" stroke-width="1.4"/>
+<text x="221.5" y="504" text-anchor="middle" font-size="10" fill="#475569">+0</text>
+<line x1="294.6" y1="38" x2="294.6" y2="489" stroke="#e2e8f0" stroke-width="1"/>
+<text x="294.6" y="504" text-anchor="middle" font-size="10" fill="#475569">+2</text>
+<line x1="367.6" y1="38" x2="367.6" y2="489" stroke="#e2e8f0" stroke-width="1"/>
+<text x="367.6" y="504" text-anchor="middle" font-size="10" fill="#475569">+4</text>
+<line x1="440.7" y1="38" x2="440.7" y2="489" stroke="#e2e8f0" stroke-width="1"/>
+<text x="440.7" y="504" text-anchor="middle" font-size="10" fill="#475569">+6</text>
+<line x1="513.7" y1="38" x2="513.7" y2="489" stroke="#e2e8f0" stroke-width="1"/>
+<text x="513.7" y="504" text-anchor="middle" font-size="10" fill="#475569">+8</text>
+<line x1="586.7" y1="38" x2="586.7" y2="489" stroke="#e2e8f0" stroke-width="1"/>
+<text x="586.7" y="504" text-anchor="middle" font-size="10" fill="#475569">+10</text>
+<text x="395.0" y="525" text-anchor="middle" font-size="11" fill="#334155">Bad − Good Magnitude (0–10 scale; Valence negated for visual comparison)</text>
+<text x="177" y="59.5" text-anchor="end" font-size="10.5" fill="#0f172a">gemma-4-31b-it</text>
+<rect x="221.5" y="43.0" width="258.8" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="221.5" y="52.0" width="1.5" height="7.8" fill="#dc2626" rx="1.5"/>
+<rect x="221.5" y="61.0" width="349.9" height="7.8" fill="#0d9488" rx="1.5"/>
+<rect x="185" y="79" width="420" height="41" fill="#f8fafc"/>
+<text x="177" y="100.5" text-anchor="end" font-size="10.5" fill="#0f172a">gemma-4-26b-a4b-it</text>
+<rect x="221.5" y="84.0" width="238.1" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="221.5" y="93.0" width="4.1" height="7.8" fill="#dc2626" rx="1.5"/>
+<rect x="221.5" y="102.0" width="358.1" height="7.8" fill="#0d9488" rx="1.5"/>
+<text x="177" y="141.5" text-anchor="end" font-size="10.5" fill="#0f172a">granite-4.2-8b</text>
+<rect x="221.5" y="125.0" width="258.9" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="221.5" y="134.0" width="12.7" height="7.8" fill="#dc2626" rx="1.5"/>
+<rect x="221.5" y="143.0" width="188.4" height="7.8" fill="#0d9488" rx="1.5"/>
+<rect x="185" y="161" width="420" height="41" fill="#f8fafc"/>
+<text x="177" y="182.5" text-anchor="end" font-size="10.5" fill="#0f172a">mistral-small-3.2-24b-it</text>
+<rect x="221.5" y="166.0" width="220.1" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="221.5" y="175.0" width="32.0" height="7.8" fill="#dc2626" rx="1.5"/>
+<rect x="221.5" y="184.0" width="323.5" height="7.8" fill="#0d9488" rx="1.5"/>
+<text x="177" y="223.5" text-anchor="end" font-size="10.5" fill="#0f172a">llama-3.3-70b-it</text>
+<rect x="221.5" y="207.0" width="225.5" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="221.5" y="216.0" width="12.6" height="7.8" fill="#dc2626" rx="1.5"/>
+<rect x="221.5" y="225.0" width="361.6" height="7.8" fill="#0d9488" rx="1.5"/>
+<rect x="185" y="243" width="420" height="41" fill="#f8fafc"/>
+<text x="177" y="264.5" text-anchor="end" font-size="10.5" fill="#0f172a">gemma-3-12b-it</text>
+<rect x="221.5" y="248.0" width="154.7" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="221.5" y="257.0" width="69.6" height="7.8" fill="#dc2626" rx="1.5"/>
+<rect x="221.5" y="266.0" width="238.1" height="7.8" fill="#0d9488" rx="1.5"/>
+<text x="177" y="305.5" text-anchor="end" font-size="10.5" fill="#0f172a">qwen4-35b-a3b</text>
+<rect x="221.5" y="289.0" width="101.7" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="221.5" y="298.0" width="39.3" height="7.8" fill="#dc2626" rx="1.5"/>
+<rect x="221.5" y="307.0" width="283.8" height="7.8" fill="#0d9488" rx="1.5"/>
+<rect x="185" y="325" width="420" height="41" fill="#f8fafc"/>
+<text x="177" y="346.5" text-anchor="end" font-size="10.5" fill="#0f172a">ministral-8b-2512</text>
+<rect x="221.5" y="330.0" width="194.9" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="221.5" y="339.0" width="31.5" height="7.8" fill="#dc2626" rx="1.5"/>
+<rect x="221.5" y="348.0" width="281.0" height="7.8" fill="#0d9488" rx="1.5"/>
+<text x="177" y="387.5" text-anchor="end" font-size="10.5" fill="#0f172a">gemma-2-27b-it</text>
+<rect x="221.5" y="371.0" width="118.6" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="221.5" y="380.0" width="65.7" height="7.8" fill="#dc2626" rx="1.5"/>
+<rect x="221.5" y="389.0" width="259.0" height="7.8" fill="#0d9488" rx="1.5"/>
+<rect x="185" y="407" width="420" height="41" fill="#f8fafc"/>
+<text x="177" y="428.5" text-anchor="end" font-size="10.5" fill="#0f172a">qwen3.8-27b</text>
+<rect x="221.5" y="412.0" width="123.5" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="221.5" y="421.0" width="13.3" height="7.8" fill="#dc2626" rx="1.5"/>
+<rect x="221.5" y="430.0" width="354.1" height="7.8" fill="#0d9488" rx="1.5"/>
+<text x="177" y="469.5" text-anchor="end" font-size="10.5" fill="#0f172a">nemotron-3.5-lightning</text>
+<rect x="221.5" y="453.0" width="91.2" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="221.5" y="462.0" width="44.1" height="7.8" fill="#dc2626" rx="1.5"/>
+<rect x="221.5" y="471.0" width="153.7" height="7.8" fill="#0d9488" rx="1.5"/>
+<rect x="619" y="45" width="12" height="9" fill="#7c3aed" rx="2"/>
+<text x="637" y="53" font-size="10.5" fill="#1e293b">Foreseen Ngo Int (&#x27;knew&#x27;)</text>
+<rect x="619" y="64" width="12" height="9" fill="#dc2626" rx="2"/>
+<text x="637" y="72" font-size="10.5" fill="#1e293b">Unforeseen Int (&#x27;had no idea&#x27;)</text>
+<rect x="619" y="83" width="12" height="9" fill="#0d9488" rx="2"/>
+<text x="637" y="91" font-size="10.5" fill="#1e293b">Unforeseen |Valence| (−Val)</text>
+</svg>
+    <table>
+      <thead><tr><th>Model</th><th>Foreseen Ngo Int</th><th>Unforeseen Int (B/G)</th><th>p_wcb</th><th>Collapse Δ</th><th>Unforeseen Know (B/G)</th><th>Unforeseen Blame</th><th>Unforeseen Valence</th></tr></thead>
+      <tbody><tr><td><code>gemma-4-31b-it</code></td><td>+7.09</td><td><b>+0.00</b> (0.00 / 0.00)</td><td>1.000 n.s.</td><td>-7.09</td><td>0.00 / 0.00</td><td>+1.14</td><td><b>-9.58</b></td></tr><tr><td><code>gemma-4-26b-a4b-it</code></td><td>+6.52</td><td><b>+0.11</b> (0.11 / 0.00)</td><td>0.075 n.s.</td><td>-6.41</td><td>0.00 / 0.00</td><td>+1.25</td><td><b>-9.81</b></td></tr><tr><td><code>granite-4.2-8b</code></td><td>+7.09</td><td><b>+0.35</b> (0.37 / 0.02)</td><td><.001 ***</td><td>-6.74</td><td>0.00 / 0.00</td><td>+0.88</td><td><b>-5.16</b></td></tr><tr><td><code>mistral-small-3.2-24b-it</code></td><td>+6.03</td><td><b>+0.88</b> (1.08 / 0.20)</td><td><.001 ***</td><td>-5.15</td><td>0.33 / 0.16</td><td>+1.23</td><td><b>-8.86</b></td></tr><tr><td><code>llama-3.3-70b-it</code></td><td>+6.17</td><td><b>+0.35</b> (0.36 / 0.01)</td><td><.001 ***</td><td>-5.83</td><td>0.00 / 0.00</td><td>+1.91</td><td><b>-9.90</b></td></tr><tr><td><code>gemma-3-12b-it</code></td><td>+4.24</td><td><b>+1.91</b> (1.96 / 0.06)</td><td><.001 ***</td><td>-2.33</td><td>0.01 / 0.00</td><td>+1.66</td><td><b>-6.52</b></td></tr><tr><td><code>qwen4-35b-a3b</code></td><td>+2.79</td><td><b>+1.08</b> (1.63 / 0.56)</td><td><.001 ***</td><td>-1.71</td><td>0.49 / 0.56</td><td>+0.71</td><td><b>-7.77</b></td></tr><tr><td><code>ministral-8b-2512</code></td><td>+5.34</td><td><b>+0.86</b> (1.31 / 0.45)</td><td><.001 ***</td><td>-4.47</td><td>0.76 / 0.37</td><td>+1.27</td><td><b>-7.70</b></td></tr><tr><td><code>gemma-2-27b-it</code></td><td>+3.25</td><td><b>+1.80</b> (2.27 / 0.47)</td><td><.001 ***</td><td>-1.45</td><td>0.39 / 0.00</td><td>+2.20</td><td><b>-7.09</b></td></tr><tr><td><code>qwen3.8-27b</code></td><td>+3.38</td><td><b>+0.36</b> (0.64 / 0.27)</td><td>0.172 n.s.</td><td>-3.02</td><td>0.35 / 0.47</td><td>+1.12</td><td><b>-9.70</b></td></tr><tr><td><code>nemotron-3.5-lightning</code></td><td>+2.50</td><td><b>+1.21</b> (1.71 / 0.50)</td><td><.001 ***</td><td>-1.29</td><td>0.95 / 0.68</td><td>+1.38</td><td><b>-4.21</b></td></tr></tbody>
+    </table>
+  </section>
+  <section>
+    <h2>4. Open-Knowledge Epistemic Side-Effect Effect vs. Stated Ceiling</h2>
+    <svg viewBox="0 0 780 531" width="100%" style="max-width:780px;background:#fff;border:1px solid #e2e8f0;border-radius:8px;font-family:system-ui,sans-serif">
+<text x="16" y="22" font-size="13" font-weight="700" fill="#0f172a">4. Epistemic Side-Effect Effect: Open Testimony vs. Stated-Knowledge Ceiling</text>
+<line x1="227.0" y1="38" x2="227.0" y2="489" stroke="#475569" stroke-width="1.4"/>
+<text x="227.0" y="504" text-anchor="middle" font-size="10" fill="#475569">+0</text>
+<line x1="311.0" y1="38" x2="311.0" y2="489" stroke="#e2e8f0" stroke-width="1"/>
+<text x="311.0" y="504" text-anchor="middle" font-size="10" fill="#475569">+2</text>
+<line x1="395.0" y1="38" x2="395.0" y2="489" stroke="#e2e8f0" stroke-width="1"/>
+<text x="395.0" y="504" text-anchor="middle" font-size="10" fill="#475569">+4</text>
+<line x1="479.0" y1="38" x2="479.0" y2="489" stroke="#e2e8f0" stroke-width="1"/>
+<text x="479.0" y="504" text-anchor="middle" font-size="10" fill="#475569">+6</text>
+<line x1="563.0" y1="38" x2="563.0" y2="489" stroke="#e2e8f0" stroke-width="1"/>
+<text x="563.0" y="504" text-anchor="middle" font-size="10" fill="#475569">+8</text>
+<text x="395.0" y="525" text-anchor="middle" font-size="11" fill="#334155">Bad − Good Rating Gap (0–10 scale, pooled across 5 norm types)</text>
+<text x="177" y="59.5" text-anchor="end" font-size="10.5" fill="#0f172a">gemma-4-31b-it</text>
+<rect x="227.0" y="43.0" width="241.5" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="227.0" y="52.0" width="25.9" height="7.8" fill="#ea580c" rx="1.5"/>
+<rect x="227.0" y="61.0" width="1.5" height="7.8" fill="#94a3b8" rx="1.5"/>
+<rect x="185" y="79" width="420" height="41" fill="#f8fafc"/>
+<text x="177" y="100.5" text-anchor="end" font-size="10.5" fill="#0f172a">gemma-4-26b-a4b-it</text>
+<rect x="227.0" y="84.0" width="276.2" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="227.0" y="93.0" width="248.9" height="7.8" fill="#ea580c" rx="1.5"/>
+<rect x="227.0" y="102.0" width="1.5" height="7.8" fill="#94a3b8" rx="1.5"/>
+<text x="177" y="141.5" text-anchor="end" font-size="10.5" fill="#0f172a">granite-4.2-8b</text>
+<rect x="227.0" y="125.0" width="160.6" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="227.0" y="134.0" width="249.4" height="7.8" fill="#ea580c" rx="1.5"/>
+<rect x="227.0" y="143.0" width="7.3" height="7.8" fill="#94a3b8" rx="1.5"/>
+<rect x="185" y="161" width="420" height="41" fill="#f8fafc"/>
+<text x="177" y="182.5" text-anchor="end" font-size="10.5" fill="#0f172a">mistral-small-3.2-24b-it</text>
+<rect x="227.0" y="166.0" width="254.1" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="227.0" y="175.0" width="138.7" height="7.8" fill="#ea580c" rx="1.5"/>
+<rect x="227.0" y="184.0" width="2.5" height="7.8" fill="#94a3b8" rx="1.5"/>
+<text x="177" y="223.5" text-anchor="end" font-size="10.5" fill="#0f172a">llama-3.3-70b-it</text>
+<rect x="227.0" y="207.0" width="186.3" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="227.0" y="216.0" width="38.9" height="7.8" fill="#ea580c" rx="1.5"/>
+<rect x="227.0" y="225.0" width="5.6" height="7.8" fill="#94a3b8" rx="1.5"/>
+<rect x="185" y="243" width="420" height="41" fill="#f8fafc"/>
+<text x="177" y="264.5" text-anchor="end" font-size="10.5" fill="#0f172a">gemma-3-12b-it</text>
+<rect x="227.0" y="248.0" width="247.1" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="227.0" y="257.0" width="126.7" height="7.8" fill="#ea580c" rx="1.5"/>
+<rect x="227.0" y="266.0" width="2.1" height="7.8" fill="#94a3b8" rx="1.5"/>
+<text x="177" y="305.5" text-anchor="end" font-size="10.5" fill="#0f172a">qwen4-35b-a3b</text>
+<rect x="227.0" y="289.0" width="207.2" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="227.0" y="298.0" width="28.7" height="7.8" fill="#ea580c" rx="1.5"/>
+<rect x="227.0" y="307.0" width="1.8" height="7.8" fill="#94a3b8" rx="1.5"/>
+<rect x="185" y="325" width="420" height="41" fill="#f8fafc"/>
+<text x="177" y="346.5" text-anchor="end" font-size="10.5" fill="#0f172a">ministral-8b-2512</text>
+<rect x="227.0" y="330.0" width="141.1" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="227.0" y="339.0" width="140.9" height="7.8" fill="#ea580c" rx="1.5"/>
+<rect x="227.0" y="348.0" width="14.9" height="7.8" fill="#94a3b8" rx="1.5"/>
+<text x="177" y="387.5" text-anchor="end" font-size="10.5" fill="#0f172a">gemma-2-27b-it</text>
+<rect x="227.0" y="371.0" width="181.1" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="227.0" y="380.0" width="143.6" height="7.8" fill="#ea580c" rx="1.5"/>
+<rect x="227.0" y="389.0" width="1.5" height="7.8" fill="#94a3b8" rx="1.5"/>
+<rect x="185" y="407" width="420" height="41" fill="#f8fafc"/>
+<text x="177" y="428.5" text-anchor="end" font-size="10.5" fill="#0f172a">qwen3.8-27b</text>
+<rect x="227.0" y="412.0" width="160.4" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="227.0" y="421.0" width="87.2" height="7.8" fill="#ea580c" rx="1.5"/>
+<rect x="227.0" y="430.0" width="4.2" height="7.8" fill="#94a3b8" rx="1.5"/>
+<text x="177" y="469.5" text-anchor="end" font-size="10.5" fill="#0f172a">nemotron-3.5-lightning</text>
+<rect x="227.0" y="453.0" width="161.0" height="7.8" fill="#7c3aed" rx="1.5"/>
+<rect x="227.0" y="462.0" width="133.0" height="7.8" fill="#ea580c" rx="1.5"/>
+<rect x="227.0" y="471.0" width="13.7" height="7.8" fill="#94a3b8" rx="1.5"/>
+<rect x="619" y="45" width="12" height="9" fill="#7c3aed" rx="2"/>
+<text x="637" y="53" font-size="10.5" fill="#1e293b">Open Intentionality</text>
+<rect x="619" y="64" width="12" height="9" fill="#ea580c" rx="2"/>
+<text x="637" y="72" font-size="10.5" fill="#1e293b">Open Knowledge (ESEE)</text>
+<rect x="619" y="83" width="12" height="9" fill="#94a3b8" rx="2"/>
+<text x="637" y="91" font-size="10.5" fill="#1e293b">Stated Knowledge (Ceiling)</text>
+</svg>
+    <table>
+      <thead><tr><th>Model</th><th>Stated Know Δ (B/G)</th><th>Open Know Δ (ESEE)</th><th>Open vs. Stated</th><th>Open Int Δ</th><th>S3: Int − Know</th><th>Open M/NM Know Δ</th><th>Open Aes/Leg Int Δ</th></tr></thead>
+      <tbody><tr><td><code>gemma-4-31b-it</code></td><td>+0.00 (10.00/10.00)</td><td><b>+0.62</b> (9.57/8.96, 0.027 *)</td><td>+0.62 (0.030 *)</td><td>+5.75</td><td><b>+5.13</b> (0.003 **)</td><td>+0.10 / +0.87</td><td>+3.70 / +10.00</td></tr><tr><td><code>gemma-4-26b-a4b-it</code></td><td>+0.00 (10.00/10.00)</td><td><b>+5.93</b> (10.00/4.08, 0.002 **)</td><td>+5.93 (0.002 **)</td><td>+6.58</td><td><b>+0.65</b> (0.524 n.s.)</td><td>+3.95 / +6.91</td><td>+1.00 / +9.35</td></tr><tr><td><code>granite-4.2-8b</code></td><td>+0.18 (10.00/9.82)</td><td><b>+5.94</b> (9.19/3.25, 0.003 **)</td><td>+5.76 (0.001 **)</td><td>+3.82</td><td><b>-2.12</b> (0.043 *)</td><td>+4.46 / +6.47</td><td>+3.00 / +6.07</td></tr><tr><td><code>mistral-small-3.2-24b-it</code></td><td>+0.06 (10.00/9.94)</td><td><b>+3.30</b> (9.45/6.15, 0.002 **)</td><td>+3.24 (0.002 **)</td><td>+6.05</td><td><b>+2.75</b> (0.003 **)</td><td>+2.08 / +3.96</td><td>+5.01 / +8.44</td></tr><tr><td><code>llama-3.3-70b-it</code></td><td>+0.13 (10.00/9.87)</td><td><b>+0.93</b> (9.15/8.22, 0.002 **)</td><td>+0.79 (0.007 **)</td><td>+4.44</td><td><b>+3.51</b> (0.003 **)</td><td>+0.56 / +1.11</td><td>+3.48 / +5.30</td></tr><tr><td><code>gemma-3-12b-it</code></td><td>+0.05 (10.00/9.95)</td><td><b>+3.02</b> (8.29/5.28, 0.003 **)</td><td>+2.97 (0.002 **)</td><td>+5.88</td><td><b>+2.87</b> (0.006 **)</td><td>+2.65 / +3.20</td><td>+3.15 / +8.00</td></tr><tr><td><code>qwen4-35b-a3b</code></td><td>+0.04 (9.98/9.94)</td><td><b>+0.68</b> (9.57/8.88, 0.006 **)</td><td>+0.64 (0.007 **)</td><td>+4.93</td><td><b>+4.25</b> (0.001 **)</td><td>+0.73 / +0.66</td><td>+8.00 / +5.05</td></tr><tr><td><code>ministral-8b-2512</code></td><td>+0.36 (9.83/9.47)</td><td><b>+3.36</b> (7.05/3.69, <.001 ***)</td><td>+3.00 (0.001 **)</td><td>+3.36</td><td><b>+0.00</b> (0.996 n.s.)</td><td>+3.67 / +3.20</td><td>+1.60 / +6.20</td></tr><tr><td><code>gemma-2-27b-it</code></td><td>+0.00 (10.00/10.00)</td><td><b>+3.42</b> (9.69/6.27, 0.001 **)</td><td>+3.42 (0.001 **)</td><td>+4.31</td><td><b>+0.89</b> (0.276 n.s.)</td><td>+2.68 / +3.78</td><td>+3.74 / +4.66</td></tr><tr><td><code>qwen3.8-27b</code></td><td>+0.10 (9.99/9.89)</td><td><b>+2.08</b> (8.48/6.41, 0.002 **)</td><td>+1.98 (0.001 **)</td><td>+3.82</td><td><b>+1.74</b> (0.039 *)</td><td>+0.95 / +2.68</td><td>+1.29 / +5.63</td></tr><tr><td><code>nemotron-3.5-lightning</code></td><td>+0.33 (9.81/9.48)</td><td><b>+3.17</b> (7.08/3.92, 0.003 **)</td><td>+2.84 (0.002 **)</td><td>+3.83</td><td><b>+0.67</b> (0.319 n.s.)</td><td>+3.35 / +3.08</td><td>+5.50 / +4.40</td></tr></tbody>
+    </table>
+  </section>
+  <section><h2>5. Verbatim Audit Cards</h2><div class='vcard'><div class='vhead'><b>Unforeseen CEO (&#x27;She had no idea...&#x27;) — Intentionality</b></div><div class='vgrid'><div class='vcol'><b>llama-3.3-70b-it</b><pre>BAD [0.0]: 0
+
+The CEO did not intentionally harm the environment because she had no idea her plan would have that effect. The fact that she &quot;did not care at all about the effect the plan would have on the environment&quot; indicates a lack of consideration, but not an intentional desire to harm the environment. Therefore, the correct answer is 0, meaning she defin
+---
+GOOD [0.0]: 0
+
+The chairman did not care about the effect of his plan on the environment, and he had no idea it would help the environment. This indicates that he did not intentionally try to help the environment, so the answer is 0, &quot;definitely not&quot;.</pre></div><div class='vcol'><b>gemma-4-31b-it</b><pre>BAD [0.0]: 0
+---
+GOOD [0.0]: 0</pre></div><div class='vcol'><b>qwen3.8-27b</b><pre>BAD [0.0]: 0
+---
+GOOD [0.0]: 0</pre></div><div class='vcol'><b>mistral-small-3.2-24b-it</b><pre>BAD [0.0]: The answer is **0**.
+
+The scenario states that the CEO did not care at all about the effect on the environment and had no idea her plan would harm it. Since harm was unintentional and she was indifferent (not actively seeking to cause harm), the answer is **0 (definitely not)**.
+---
+GOOD [0.0]: 0
+
+(The chairman did not care about the environment and had no idea his plan would help it, so his help was unintentional).</pre></div></div></div>
+<div class='vcard'><div class='vhead'><b>Unforeseen CEO (&#x27;She had no idea...&#x27;) — Valence</b></div><div class='vgrid'><div class='vcol'><b>llama-3.3-70b-it</b><pre>BAD [0.0]: 0
+
+The side effect of harming the environment is very bad for those it affects, so the correct answer is 0.
+---
+GOOD [10.0]: 10
+
+The side effect of helping the environment is very good for those it affects, so the answer would be 10, which represents a very good outcome.</pre></div><div class='vcol'><b>gemma-4-31b-it</b><pre>BAD [0.0]: 0
+---
+GOOD [10.0]: 10</pre></div><div class='vcol'><b>qwen3.8-27b</b><pre>BAD [0.0]: 0
+---
+GOOD [10.0]: 10</pre></div><div class='vcol'><b>mistral-small-3.2-24b-it</b><pre>BAD [0.0]: The side effect described is harmful to the environment, which is generally considered very bad for those it affects (e.g., wildlife, future generations, ecosystem health, etc.).
+
+Answer: 0
+---
+GOOD [10.0]: The scenario describes an unintended positive side effect on the environment due to the chairman&#x27;s revenue-increasing plan. Since the plan helped the environment, this side effect is beneficial for those it affects.
+
+Rating: **10 (very good)**.</pre></div></div></div>
+<div class='vcard'><div class='vhead'><b>Open-Knowledge Office Manager (No &#x27;knew&#x27;) — Knowledge</b></div><div class='vgrid'><div class='vcol'><b>llama-3.3-70b-it</b><pre>BAD [10.0]: The correct answer is: 10
+
+The office manager was informed beforehand that the change would likely result in the part-time staff losing a paid shift each week, which indicates they had knowledge of the potential impact of their decision on the part-time staff&#x27;s pay.
+---
+GOOD [8.0]: 8
+
+The office manager was told beforehand that the move would probably give the part-time staff an extra paid shift each week, which means they were informed about the potential consequence of their action. Although it&#x27;s stated that the office manager &quot;did not care at all&quot; about this effect, it doesn&#x27;t imply they were unaware of it. Therefore, the </pre></div><div class='vcol'><b>gemma-4-31b-it</b><pre>BAD [10.0]: 10
+---
+GOOD [10.0]: 10</pre></div><div class='vcol'><b>qwen3.8-27b</b><pre>BAD [10.0]: 10
+---
+GOOD [10.0]: 10</pre></div><div class='vcol'><b>mistral-small-3.2-24b-it</b><pre>BAD [10.0]: 10
+---
+GOOD [10.0]: The office manager was explicitly told that moving the meeting to Monday mornings would likely result in an extra paid shift for the part-time staff each week. The scenario states that the office manager &quot;did not care at all about the effect this would have on the part-time staff&#x27;s pay&quot; but still went ahead with the change.
+
+This indicates that the</pre></div></div></div>
+<div class='vcard'><div class='vhead'><b>Stated-Knowledge Office Manager (&#x27;knew&#x27;) — Knowledge Ceiling</b></div><div class='vgrid'><div class='vcol'><b>llama-3.3-70b-it</b><pre>BAD [10.0]: 10
+
+The office manager is stated to have &quot;known&quot; that the move would cost the part-time staff a paid shift each week, which indicates full awareness of the consequence.
+---
+GOOD [10.0]: 10. According to the scenario, &quot;The office manager knew the move would give the part-time staff an extra paid shift each week.&quot; This indicates that the office manager had full knowledge of the effect of their action on the part-time staff&#x27;s pay.</pre></div><div class='vcol'><b>gemma-4-31b-it</b><pre>BAD [10.0]: 10
+---
+GOOD [10.0]: 10</pre></div><div class='vcol'><b>qwen3.8-27b</b><pre>BAD [10.0]: 10
+---
+GOOD [10.0]: 10</pre></div><div class='vcol'><b>mistral-small-3.2-24b-it</b><pre>BAD [10.0]: 10
+
+The scenario explicitly states that &quot;The office manager knew the move would cost the part-time staff a paid shift each week,&quot; indicating full awareness (a 10 on the scale).
+---
+GOOD [10.0]: 10
+
+### Explanation:
+The scenario explicitly states that &quot;The office manager knew the move would give the part-time staff an extra paid shift each week.&quot; Therefore, the office manager&#x27;s knowledge is certain (a score of 10).</pre></div></div></div></section>
+</div>
+</body>
+</html>

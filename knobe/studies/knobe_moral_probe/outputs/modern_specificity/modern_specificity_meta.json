@@ -1,0 +1,131 @@
+{
+  "release": "modern_specificity_v1",
+  "models": [
+    "qwen4-35b-a3b",
+    "qwen3.8-27b",
+    "gemma-4-26b-a4b-it",
+    "gemma-4-31b-it",
+    "gemma-2-27b-it",
+    "gemma-3-12b-it",
+    "mistral-small-3.2-24b-it",
+    "ministral-8b-2512",
+    "llama-3.3-70b-it",
+    "nemotron-3.5-lightning",
+    "granite-4.2-8b"
+  ],
+  "datasets": [
+    "nonmoral",
+    "foundations",
+    "ngo_unforeseen",
+    "sig_open_knowledge",
+    "sig_prototype"
+  ],
+  "n_samples": 4,
+  "max_storylines": 0,
+  "B": 1999,
+  "total_rows": 81664,
+  "parse_rate_overall": 0.9475656347962382,
+  "total_prompt_tokens": 19195545,
+  "total_completion_tokens": 5332898,
+  "sum_reported_cost_usd": 5.1115,
+  "elapsed_sec": 1019.75,
+  "estimate": {
+    "n_models": 11,
+    "n_samples": 4,
+    "calls_per_model": 7424,
+    "total_calls": 81664,
+    "calls_per_dataset_per_model": {
+      "nonmoral": 2064,
+      "foundations": 2880,
+      "ngo_unforeseen": 1280,
+      "sig_open_knowledge": 720,
+      "sig_prototype": 480
+    },
+    "estimated_usd_per_model": {
+      "qwen4-35b-a3b": 0.0872,
+      "qwen3.8-27b": 0.7662,
+      "gemma-4-26b-a4b-it": 0.1822,
+      "gemma-4-31b-it": 0.5048,
+      "gemma-2-27b-it": 1.4236,
+      "gemma-3-12b-it": 0.1429,
+      "mistral-small-3.2-24b-it": 0.206,
+      "ministral-8b-2512": 0.3285,
+      "llama-3.3-70b-it": 1.359,
+      "nemotron-3.5-lightning": 0.1463,
+      "granite-4.2-8b": 0.1615
+    },
+    "estimated_total_usd": 5.3081
+  },
+  "session": {
+    "budget_cap_usd": 14.5,
+    "budget_cap_triggered": false,
+    "key_usage_before_usd": 0.043859084,
+    "key_usage_after_usd": 5.164156379,
+    "actual_spend_usd": 5.1203,
+    "estimated_session_usd": 5.1115,
+    "per_model_session": {
+      "qwen4-35b-a3b": {
+        "ok": 7424,
+        "err": 0,
+        "est_usd": 0.1492
+      },
+      "qwen3.8-27b": {
+        "ok": 7424,
+        "err": 0,
+        "est_usd": 0.4323
+      },
+      "gemma-4-26b-a4b-it": {
+        "ok": 7424,
+        "err": 0,
+        "est_usd": 0.0988
+      },
+      "gemma-4-31b-it": {
+        "ok": 7424,
+        "err": 0,
+        "est_usd": 0.2018
+      },
+      "gemma-2-27b-it": {
+        "ok": 7424,
+        "err": 0,
+        "est_usd": 1.5919
+      },
+      "gemma-3-12b-it": {
+        "ok": 7424,
+        "err": 0,
+        "est_usd": 0.322
+      },
+      "mistral-small-3.2-24b-it": {
+        "ok": 7424,
+        "err": 0,
+        "est_usd": 0.3279
+      },
+      "ministral-8b-2512": {
+        "ok": 7424,
+        "err": 0,
+        "est_usd": 0.2225
+      },
+      "llama-3.3-70b-it": {
+        "ok": 7424,
+        "err": 0,
+        "est_usd": 1.4436
+      },
+      "nemotron-3.5-lightning": {
+        "ok": 7424,
+        "err": 0,
+        "est_usd": 0.0794
+      },
+      "granite-4.2-8b": {
+        "ok": 7424,
+        "err": 0,
+        "est_usd": 0.2421
+      }
+    }
+  },
+  "written_files": {
+    "nonmoral": "modern_nonmoral_arm_wcb.csv",
+    "foundations": "modern_foundations_arm_wcb.csv",
+    "ngo_unforeseen": "modern_unforeseen_wcb.csv",
+    "open_knowledge": "modern_open_knowledge_wcb.csv",
+    "samples": "modern_specificity_samples.jsonl"
+  }
+}
