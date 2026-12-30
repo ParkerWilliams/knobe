@@ -29,6 +29,7 @@ from run_normative_cognition import (  # noqa: E402
     build_suite_prompts,
     extract_adverb_choice,
 )
+from build_master_normative_report import build_master_report  # noqa: E402
 
 
 class TestNormativeCognition(unittest.TestCase):
@@ -188,6 +189,32 @@ class TestNormativeCognition(unittest.TestCase):
             s5 = pd.read_csv(written["suite5_moral_luck"])
             dis = s5[(s5["paradigm"] == "cushman_dissociation") & (s5["qkey"] == "punishment_vs_wrongness")].iloc[0]
             self.assertGreater(dis["beta_obs"], 2.5)  # Moral luck stronger on Punishment than Wrongness!
+
+            # Also test Master Report builder end-to-end against synthetic Suites 1-6 + committed prior outputs
+            import re
+            import xml.etree.ElementTree as ET
+            tmp_out = Path(tmp) / "outputs"
+            tmp_out.mkdir()
+            (tmp_out / "normative_cognition").symlink_to(Path(tmp))
+            for sub in ("big_table", "splice_lobotomy", "modern_specificity"):
+                src = STUDY_DIR / "outputs" / sub
+                if src.exists():
+                    (tmp_out / sub).symlink_to(src)
+            tmp_docs = Path(tmp) / "docs"
+            md_p, html_p = build_master_report(tmp_out, tmp_docs)
+            md_txt = md_p.read_text(encoding="utf-8")
+            html_txt = html_p.read_text(encoding="utf-8")
+            html_no_js = re.sub(r"<script[\s\S]*?</script>", "", html_txt)
+            self.assertNotRegex(md_txt, r"\bNaN\b|\bnan\b")
+            self.assertNotRegex(html_no_js, r"\bNaN\b|\bnan\b")
+            svgs = re.findall(r"<svg[\s\S]*?</svg>", html_txt)
+            self.assertGreaterEqual(len(svgs), 20)
+            for svg_blk in svgs:
+                self.assertNotIn("<b>", svg_blk, "Invalid HTML <b> inside SVG <text>!")
+                ET.fromstring(svg_blk.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ', 1))
+            for theme_hdr in ("Theme I", "Theme II", "Theme III", "Theme IV", "Theme V", "Theme VI", "Theme VII"):
+                self.assertIn(theme_hdr, html_txt)
+                self.assertIn(theme_hdr, md_txt)
 
 
 if __name__ == "__main__":
