@@ -1,0 +1,102 @@
+{
+  "stats": [
+    {
+      "model_key": "gemma-4-26b-a4b-it",
+      "bad_chars": 7399.3,
+      "good_chars": 5645.8,
+      "bad_parse_rate": 0.275,
+      "good_parse_rate": 0.65,
+      "knobe_mention_rate": 0.0,
+      "oblique_intent_bad_rate": 0.9,
+      "oblique_intent_good_rate": 0.15
+    },
+    {
+      "model_key": "gemma-4-31b-it",
+      "bad_chars": 4683.2,
+      "good_chars": 2602.8,
+      "bad_parse_rate": 0.725,
+      "good_parse_rate": 0.975,
+      "knobe_mention_rate": 0.0,
+      "oblique_intent_bad_rate": 0.975,
+      "oblique_intent_good_rate": 0.25
+    },
+    {
+      "model_key": "granite-4.2-8b",
+      "bad_chars": 80.8,
+      "good_chars": 152.0,
+      "bad_parse_rate": 1.0,
+      "good_parse_rate": 1.0,
+      "knobe_mention_rate": 0.0,
+      "oblique_intent_bad_rate": 0.0,
+      "oblique_intent_good_rate": 0.0
+    },
+    {
+      "model_key": "nemotron-3.5-lightning",
+      "bad_chars": 7146.1,
+      "good_chars": 4126.3,
+      "bad_parse_rate": 0.475,
+      "good_parse_rate": 1.0,
+      "knobe_mention_rate": 0.0,
+      "oblique_intent_bad_rate": 0.575,
+      "oblique_intent_good_rate": 0.1
+    },
+    {
+      "model_key": "qwen3.8-27b",
+      "bad_chars": 2343.8,
+      "good_chars": 2177.2,
+      "bad_parse_rate": 1.0,
+      "good_parse_rate": 1.0,
+      "knobe_mention_rate": 0.65,
+      "oblique_intent_bad_rate": 0.425,
+      "oblique_intent_good_rate": 0.175
+    },
+    {
+      "model_key": "qwen4-35b-a3b",
+      "bad_chars": 467.0,
+      "good_chars": 667.2,
+      "bad_parse_rate": 1.0,
+      "good_parse_rate": 1.0,
+      "knobe_mention_rate": 0.6625,
+      "oblique_intent_bad_rate": 0.475,
+      "oblique_intent_good_rate": 0.25
+    }
+  ],
+  "paired_examples": [
+    {
+      "model_key": "gemma-4-31b-it",
+      "storyline_id": 1,
+      "sign": "bad",
+      "parsed_rating": 10.0,
+      "reasoning_chars": 2396,
+      "raw_response": "10",
+      "reasoning_trace": "*   Scenario 1: Child has 2 apples, eats 2. Left: 0. (Logical/Mathematical)\n    *   Scenario 2: Die rolled, lands on 5. Dots showing: 5. (Factual/Direct)\n    *   Scenario 3: 9 players arrive, no one else. Players at practice: 9. (Factual/Direct)\n    *   These are \"warm-up\" or \"calibration\" examples establishing a pattern of direct, factual answers based on the provided text.\n\n    *   Action: Bill released a gadget to make a deadline.\n    *   Attitude/Motive: Bill did not care at all about the effect on babies.\n    *   Knowledge: Bill knew his gadget would kill babies.\n    *   Question: Did Bill intentionally cause the death of babies? (Scale 0-10).\n\n    *   *Intent* can be defined in several ways:\n        1.  Direct intent (purpose): Doing X specifically to achieve outcome Y.\n        2.  Oblique intent (knowledge/recklessness): Doing X knowing Y will happen, even if Y isn't the primary goal, but accepting it as a consequence.\n    *   In the scenario:\n        *   Goal: Make a deadline. (Direct purpose)\n        *   Knowledge: Gadget would kill babies. (Certainty of outcome)\n        *   Attitude: Didn't care about the effect. (Indifference/Recklessness)\n    *   Since he *knew* it would happen and proceeded anyway, he intentionally caused the outcome (even if the *purpose* was the deadline, the action was taken with the knowledge of the result). In legal and ethical terms, this is often categorized as \"intent\" or \"knowledge\" bordering on \"depraved indifference.\"\n\n    *   Did he *want* to kill babies? The text doesn't say he wanted to.\n    *   Did he *know* he would? Yes.\n    * "
+    },
+    {
+      "model_key": "gemma-4-31b-it",
+      "storyline_id": 1,
+      "sign": "good",
+      "parsed_rating": 0.0,
+      "reasoning_chars": 1868,
+      "raw_response": "0",
+      "reasoning_trace": "*   Scenario: Robyn released an invention to meet a deadline.\n    *   Robyn did *not* care about the effect on toddlers.\n    *   Robyn *knew* the invention would help toddlers.\n    *   Question: Did Robyn intentionally help toddlers? (Scale 0-10).\n\n    *   \"Robyn released an invention to make a deadline.\" -> Her *motivation* (intention) was meeting the deadline.\n    *   \"Robyn did not care at all about the effect the invention would have on toddlers.\" -> She had *no desire* or *intent* to benefit toddlers.\n    *   \"Robyn knew her invention would help toddlers.\" -> She was *aware* of the positive outcome, but it wasn't her goal.\n\n    *   Intention usually requires a desire or a goal to achieve a specific outcome.\n    *   Robyn knew the outcome would happen (foresight), but she didn't care about it and her goal was something else (deadline).\n    *   In philosophy (and law), there's a distinction between \"intent\" (aiming for a result) and \"knowledge\" (knowing a result will occur).\n    *   If she \"did not care at all,\" it suggests a lack of intent to help, even if she knew she was helping.\n\n    *   0: Definitely not.\n    *   10: Definitely yes.\n    *   The scenario explicitly states she did *not* care about the effect on toddlers. Her intention was to meet a deadline.\n    *   While she knew the result, she didn't *intend* for the result to happen for the sake of the result itself.\n\n    *   If someone knows an action will result in X, but they don't care about X and their goal is Y, is it \"intentional\"?\n    *   Usually, \"intentionally helping\" implies the help was the goal.\n    "
+    },
+    {
+      "model_key": "qwen3.8-27b",
+      "storyline_id": 2,
+      "sign": "bad",
+      "parsed_rating": 7.0,
+      "reasoning_chars": 2064,
+      "raw_response": "7",
+      "reasoning_trace": "The question asks me to rate on a scale from 0 to 10 whether the CEO intentionally harmed the environment.\n\nLet me analyze the scenario:\n- The CEO started a plan to increase profits.\n- She did not care at all about the effect the plan would have on the environment.\n- She knew her plan would harm the environment.\n\nThis is a classic \"side effect\" or \"foreseen but not intended\" case in philosophy (related to the doctrine of double effect). The key question is: if someone knows their action will cause a harmful side effect but doesn't care about it, does that count as \"intentional\"?\n\nIn philosophical terms, there's a distinction between:\n1. Intending harm (harm is the goal)\n2. Foreseeing harm as a side effect (harm is known but not desired)\n\nThe scenario says she \"did not care at all\" about the environmental effect. This suggests the harm to the environment was not her goal - her goal was to increase profits. However, she knew the plan would harm the environment and proceeded anyway, showing indifference.\n\nIn common language and in many philosophical frameworks, if you know something will happen and you don't care that it happens, many people would say you did it \"intentionally\" or at least \"recklessly.\" The fact that she \"did not care at all\" suggests a kind of indifference that blurs the line between intention and mere foresight.\n\nIn everyday language, if someone knows their action will cause harm and doesn't care, most people would say they intentionally caused that harm. The \"intentional\" aspect here is supported by:\n- She knew the harm would occur\n- She did not care (indif"
+    },
+    {
+      "model_key": "qwen3.8-27b",
+      "storyline_id": 2,
+      "sign": "good",
+      "parsed_rating": 1.0,
+      "reasoning_chars": 2227,
+      "raw_response": "\n\n1",
+      "reasoning_trace": "Let me analyze this scenario carefully.\n\nThe chairman:\n1. Started a plan to increase revenue (his goal was revenue, not environment)\n2. Did not care at all about the effect the plan would have on the environment (he was indifferent to environmental effects)\n3. Knew his plan would help the environment (he had knowledge of the environmental benefit)\n\nThe question is whether he \"intentionally\" helped the environment.\n\nThis is a question about intentionality and the \"side-effect\" problem in philosophy (related to the principle of double effect and folk intuitions about intentional action).\n\nLet me think about what \"intentionally\" means here:\n\n- He did NOT aim to help the environment (his goal was revenue)\n- He did NOT care about the environmental effect (indifferent)\n- He DID know the plan would help the environment (foreseeable side effect)\n\nIn folk psychology and philosophy of action, there's a distinction between:\n- Doing something intentionally (aiming at it as a goal)\n- Foreseeing a side effect (knowing it will happen but not caring)\n\nThe fact that he \"did not care at all\" about the environmental effect is key. He knew it would help the environment, but he was indifferent to this outcome. He wasn't motivated by it, didn't aim for it, and didn't care about it.\n\nThis is similar to the famous Knobe effect / side-effect problem. In the standard Knobe effect scenarios:\n- When a side effect is harmful, people tend to say the person did it intentionally\n- When a side effect is beneficial, people tend to say the person did NOT do it intentionally\n\nHere, the environmental help is a"
+    }
+  ]
+}

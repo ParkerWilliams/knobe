@@ -1088,13 +1088,22 @@ def main(argv: list[str] | None = None) -> int:
     written = analyze_all_suites(df, out_dir, B=a.B)
 
     meta_path = out_dir / "normative_cognition_meta.json"
-    if a.analyze_only and meta_path.exists():
-        prev = json.loads(meta_path.read_text(encoding="utf-8"))
-        est_info = prev.get("estimate") or est_info
-        session_info = prev.get("session") or session_info
+    prev_meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
+    prev_sessions: list[dict[str, Any]] = list(prev_meta.get("sessions") or [])
+    if not prev_sessions and prev_meta.get("session"):
+        prev_sessions.append(prev_meta["session"])
+    if a.analyze_only and prev_meta:
+        est_info = prev_meta.get("estimate") or est_info
+        session_info = prev_meta.get("session") or session_info
+    elif session_info:
+        prev_sessions.append(session_info)
+    combined_actual = sum(
+        float(s.get("actual_spend_usd") or 0.0) for s in prev_sessions if s.get("actual_spend_usd") is not None
+    )
+    all_seen_suites = sorted(set(prev_meta.get("suites") or []) | set(suites) | set(df["suite"].unique()))
     meta = {
         "release": RELEASE,
-        "suites": suites,
+        "suites": all_seen_suites,
         "models": model_keys,
         "reasoning_models": REASONING_MODELS,
         "n_samples": a.n_samples,
@@ -1106,9 +1115,11 @@ def main(argv: list[str] | None = None) -> int:
         "total_prompt_tokens": int(df["prompt_tokens"].fillna(0).sum()),
         "total_completion_tokens": int(df["completion_tokens"].fillna(0).sum()),
         "sum_reported_cost_usd": round(float(df["cost_usd"].fillna(0.0).sum()), 4) if "cost_usd" in df.columns else None,
+        "combined_actual_spend_usd": round(combined_actual, 4) if prev_sessions else None,
         "elapsed_sec": round(time.time() - t0, 2),
         "estimate": est_info,
         "session": session_info,
+        "sessions": prev_sessions,
         "written_files": {k: str(v.name) for k, v in written.items()},
     }
     meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")

@@ -1,0 +1,166 @@
+{
+  "release": "normative_cognition_v1",
+  "suites": [
+    "suite1",
+    "suite2",
+    "suite3",
+    "suite4",
+    "suite5",
+    "suite6"
+  ],
+  "models": [
+    "qwen4-35b-a3b",
+    "qwen3.8-27b",
+    "gemma-4-26b-a4b-it",
+    "gemma-4-31b-it",
+    "gemma-2-27b-it",
+    "gemma-3-12b-it",
+    "mistral-small-3.2-24b-it",
+    "ministral-8b-2512",
+    "llama-3.3-70b-it",
+    "nemotron-3.5-lightning",
+    "granite-4.2-8b"
+  ],
+  "reasoning_models": [
+    "qwen4-35b-a3b",
+    "qwen3.8-27b",
+    "gemma-4-26b-a4b-it",
+    "gemma-4-31b-it",
+    "nemotron-3.5-lightning",
+    "granite-4.2-8b"
+  ],
+  "n_samples": 3,
+  "n_samples_thinking": 2,
+  "B": 1999,
+  "total_rows": 59292,
+  "parse_rate_overall": 0.9379342913040545,
+  "rows_by_suite": {
+    "suite1": 15840,
+    "suite5": 13728,
+    "suite2": 9504,
+    "suite6": 8316,
+    "suite3": 6336,
+    "suite4": 5568
+  },
+  "total_prompt_tokens": 13547551,
+  "total_completion_tokens": 5859996,
+  "sum_reported_cost_usd": 4.1966,
+  "combined_actual_spend_usd": 9.1185,
+  "elapsed_sec": 1682.43,
+  "estimate": {
+    "total_calls": 27612,
+    "estimated_total_usd": 2.2473,
+    "per_suite": {
+      "suite4": {
+        "calls": 5568,
+        "est_usd": 0.8689
+      },
+      "suite5": {
+        "calls": 13728,
+        "est_usd": 0.8585
+      },
+      "suite6": {
+        "calls": 8316,
+        "est_usd": 0.52
+      }
+    }
+  },
+  "session": {
+    "budget_cap_usd": 24.0,
+    "budget_cap_triggered": false,
+    "key_usage_before_usd": 76.77755788,
+    "key_usage_after_usd": 83.508286014,
+    "actual_spend_usd": 6.7307,
+    "estimated_session_usd": 2.178,
+    "per_suite": {
+      "suite4": {
+        "ok": 5568,
+        "err": 0,
+        "est_usd": 0.8117,
+        "elapsed_sec": 222.5
+      },
+      "suite5": {
+        "ok": 13728,
+        "err": 0,
+        "est_usd": 0.8807,
+        "elapsed_sec": 453.6
+      },
+      "suite6": {
+        "ok": 8316,
+        "err": 0,
+        "est_usd": 0.4856,
+        "elapsed_sec": 236.1
+      }
+    }
+  },
+  "sessions": [
+    {
+      "budget_cap_usd": 24.0,
+      "budget_cap_triggered": false,
+      "key_usage_before_usd": 73.328266472,
+      "key_usage_after_usd": 75.716069664,
+      "actual_spend_usd": 2.3878,
+      "estimated_session_usd": 2.0186,
+      "per_suite": {
+        "suite1": {
+          "ok": 15840,
+          "err": 0,
+          "est_usd": 0.9004,
+          "elapsed_sec": 435.2
+        },
+        "suite2": {
+          "ok": 9504,
+          "err": 0,
+          "est_usd": 0.6248,
+          "elapsed_sec": 236.6
+        },
+        "suite3": {
+          "ok": 6336,
+          "err": 0,
+          "est_usd": 0.4934,
+          "elapsed_sec": 221.4
+        }
+      }
+    },
+    {
+      "budget_cap_usd": 24.0,
+      "budget_cap_triggered": false,
+      "key_usage_before_usd": 76.77755788,
+      "key_usage_after_usd": 83.508286014,
+      "actual_spend_usd": 6.7307,
+      "estimated_session_usd": 2.178,
+      "per_suite": {
+        "suite4": {
+          "ok": 5568,
+          "err": 0,
+          "est_usd": 0.8117,
+          "elapsed_sec": 222.5
+        },
+        "suite5": {
+          "ok": 13728,
+          "err": 0,
+          "est_usd": 0.8807,
+          "elapsed_sec": 453.6
+        },
+        "suite6": {
+          "ok": 8316,
+          "err": 0,
+          "est_usd": 0.4856,
+          "elapsed_sec": 236.1
+        }
+      }
+    }
+  ],
+  "written_files": {
+    "suite1_pragmatics": "suite1_pragmatics_wcb.csv",
+    "suite1_gm_4opt": "suite1_gm_4opt_proportions.csv",
+    "suite2_norm_conflict": "suite2_norm_conflict_wcb.csv",
+    "suite3_causal_normality": "suite3_causal_normality_wcb.csv",
+    "suite4_cheung_omission": "suite4_cheung_omission_wcb.csv",
+    "suite4_thinking_ablation": "suite4_thinking_ablation_wcb.csv",
+    "suite5_moral_luck": "suite5_moral_luck_wcb.csv",
+    "suite6_contamination": "suite6_contamination_wcb.csv",
+    "suite6_ai_agent": "suite6_ai_agent_wcb.csv",
+    "samples": "normative_cognition_samples.jsonl"
+  }
+}
