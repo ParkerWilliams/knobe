@@ -15,6 +15,8 @@ outputs/raimondi_replication/*.safetensors
 outputs/stratification/*.jsonl
 outputs/stratification/*.safetensors
 outputs/modern_specificity/raw/*.jsonl
+outputs/normative_cognition/raw/*.jsonl
+stimuli/normative_cognition/suite6_classic_verbatim_local.csv
 outputs/surgical_baselines/*.safetensors
 outputs/surgical_baselines/activations/
 outputs/olmo2_staged/*.safetensors
