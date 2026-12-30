@@ -1,13 +1,13 @@
 {
   "family": "mistral-7b-v0.1",
-  "donor_delta_int": 0.014528429932929576,
-  "baseline_delta_int": 0.13352733058523913,
-  "best_slice_all": 22,
-  "best_slice_all_delta": -0.005599775592516565,
-  "best_slice_from_A": 22,
-  "heldout_B_at_best_A": -0.010939931358354471,
-  "best_slice_from_B": 23,
-  "heldout_A_at_best_B": -0.0023544301826179392,
-  "peak_amp_slice": 7,
-  "peak_amp_delta": 1.0282277401685436
+  "donor_delta_int": -0.11167370828545842,
+  "baseline_delta_int": 1.9675901019326991,
+  "best_slice_all": 14,
+  "best_slice_all_delta": -0.008648948753092967,
+  "best_slice_from_A": 14,
+  "heldout_B_at_best_A": -0.010699940014508691,
+  "best_slice_from_B": 14,
+  "heldout_A_at_best_B": -0.00659795749167813,
+  "peak_amp_slice": 9,
+  "peak_amp_delta": 4.537281795935528
 }

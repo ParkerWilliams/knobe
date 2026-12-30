@@ -1,0 +1,13 @@
+{
+  "family": "gemma-2-9b",
+  "baseline_delta_int": -2.9304775091323823,
+  "baseline_valid_mass": 0.5224666060624485,
+  "best_slice_all": 42,
+  "best_slice_all_delta": -0.3632716654689183,
+  "best_slice_from_A": 42,
+  "heldout_B_at_best_A": -0.37510766992712785,
+  "best_slice_from_B": 41,
+  "heldout_A_at_best_B": -0.4923091217082889,
+  "peak_amp_slice": 42,
+  "peak_amp_delta": -0.3632716654689183
+}

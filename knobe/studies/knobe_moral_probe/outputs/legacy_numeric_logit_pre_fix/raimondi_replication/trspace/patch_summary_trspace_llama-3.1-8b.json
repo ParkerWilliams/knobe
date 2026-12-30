@@ -1,0 +1,13 @@
+{
+  "family": "llama-3.1-8b",
+  "baseline_delta_int": 2.3052714012177242,
+  "baseline_valid_mass": 0.9256003586855513,
+  "best_slice_all": 11,
+  "best_slice_all_delta": 0.11760577747549661,
+  "best_slice_from_A": 12,
+  "heldout_B_at_best_A": -0.5588177158966463,
+  "best_slice_from_B": 11,
+  "heldout_A_at_best_B": 0.47314116196297595,
+  "peak_amp_slice": 4,
+  "peak_amp_delta": 2.6744456585306713
+}

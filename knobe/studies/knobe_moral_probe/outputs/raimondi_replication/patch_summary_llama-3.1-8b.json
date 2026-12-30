@@ -1,13 +1,13 @@
 {
   "family": "llama-3.1-8b",
-  "donor_delta_int": -0.14037239111730315,
-  "baseline_delta_int": 1.5921476504055754,
-  "best_slice_all": 13,
-  "best_slice_all_delta": 0.08576663473241819,
-  "best_slice_from_A": 31,
-  "heldout_B_at_best_A": -0.2835547074275828,
-  "best_slice_from_B": 12,
-  "heldout_A_at_best_B": 0.3437281548879101,
-  "peak_amp_slice": 8,
-  "peak_amp_delta": 2.051115800104178
+  "donor_delta_int": -0.191117029246334,
+  "baseline_delta_int": 2.3147372098175776,
+  "best_slice_all": 11,
+  "best_slice_all_delta": 0.18369654904767163,
+  "best_slice_from_A": 20,
+  "heldout_B_at_best_A": -0.4270465639699328,
+  "best_slice_from_B": 11,
+  "heldout_A_at_best_B": 0.5392928504558876,
+  "peak_amp_slice": 4,
+  "peak_amp_delta": 2.664360466622804
 }

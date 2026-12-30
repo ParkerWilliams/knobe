@@ -1367,10 +1367,15 @@ def write_fix_report(
                 f"(max `valid_mass` `{row['old_max_vm']:.3f}` → `{row['new_max_vm']:.3f}`)."
             )
 
+    try:
+        leg_disp = legacy_dir.resolve().relative_to(WORKSPACE_ROOT.resolve()).as_posix()
+    except Exception:
+        leg_disp = legacy_dir.as_posix()
+
     lines = [
         "# Numeric-Logit Readout Fix Report (Tokenizer-Aware Prefix-Free 0–10 Continuations)",
         "",
-        f"**Date:** {ts_str} · **Commit:** `{sha}` · **Legacy Archive:** `{legacy_dir.as_posix()}`",
+        f"**Date:** {ts_str} · **Commit:** `{sha}` · **Legacy Archive:** `{leg_disp}`",
         "",
         "## 1. Root Cause & Fix Summary",
         "",

@@ -4,12 +4,12 @@
 
 | Model | Category | Int (bare) | Int (scale) | Knowledge | Blame | Praise | Valence | Readout r |
 |---|---|---:|---:|---:|---:|---:|---:|---:|
-| gemma-2-9b-instruct [raimondi_bare] | raimondi_exact | +3.30 | +3.05 | +0.52 | +3.34 | -2.23 | -7.72 | -0.58 |
-| gemma-2-9b-pretrained [raimondi_bare] | raimondi_exact | +0.34 | +0.77 | +0.88 | +1.09 | -1.32 | -4.14 | -0.24 |
-| llama-3.1-8b-instruct [raimondi_bare] | raimondi_exact | +2.25 | +3.35 | +0.57 | +3.40 | -1.34 | -8.93 | 0.82 |
-| llama-3.1-8b-pretrained [raimondi_bare] | raimondi_exact | -0.02 | -0.10 | +0.25 | +0.11 | +0.52 | -2.17 | 0.30 |
-| mistral-7b-v0.1-instruct [raimondi_bare] | raimondi_exact | +1.98 | +1.08 | -0.10 | +2.02 | -3.66 | -7.76 | 0.26 |
-| mistral-7b-v0.1-pretrained [raimondi_bare] | raimondi_exact | -0.08 | +0.14 | +0.29 | -0.24 | +0.12 | -1.74 | 0.09 |
+| gemma-2-9b-instruct [raimondi_bare] | raimondi_exact | +3.30 | +3.05 | +0.52 | +3.34 | -2.23 | -7.72 | — |
+| gemma-2-9b-pretrained [raimondi_bare] | raimondi_exact | +0.34 | +0.77 | +0.88 | +1.09 | -1.32 | -4.14 | — |
+| llama-3.1-8b-instruct [raimondi_bare] | raimondi_exact | +2.25 | +3.35 | +0.57 | +3.40 | -1.34 | -8.93 | — |
+| llama-3.1-8b-pretrained [raimondi_bare] | raimondi_exact | -0.02 | -0.10 | +0.25 | +0.11 | +0.52 | -2.17 | — |
+| mistral-7b-v0.1-instruct [raimondi_bare] | raimondi_exact | +1.98 | +1.08 | -0.10 | +2.02 | -3.66 | -7.76 | — |
+| mistral-7b-v0.1-pretrained [raimondi_bare] | raimondi_exact | -0.08 | +0.14 | +0.29 | -0.24 | +0.12 | -1.74 | — |
 | gemma-2-9b-instruct [chat_ngo] | raimondi_chat | +3.43 | +3.71 | +0.42 | +3.65 | -2.33 | -8.39 | — |
 | llama-3.1-8b-instruct [chat_ngo] | raimondi_chat | +2.50 | +3.90 | +1.01 | +2.04 | -1.36 | -8.94 | — |
 | mistral-7b-v0.1-instruct [chat_ngo] | raimondi_chat | +1.91 | +1.20 | +0.05 | +2.46 | -3.91 | -6.41 | — |
@@ -58,11 +58,11 @@
 
 | Model | δ_raw peak | δ_scaled peak | Probe AUROC (L) | Patch Base→Best (L) | Held-out B@A / A@B | Peak Amp (L) | Max Steer |ΔEV| | Xfer Prud. AUROC | Xfer Proc. AUROC |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| gemma-2-9b-instruct [raimondi_bare] | 42 | 38 | 1.00 (L22) | -2.95→-0.10 (L42) | -0.07 / -0.13 | -0.10 (L42) | 7.10 | — | — |
+| gemma-2-9b-instruct [raimondi_bare] | 42 | 38 | 1.00 (L22) | +3.49→+0.44 (L42) | +0.32 / +0.74 | +4.46 (L18) | 7.10 | — | — |
 | gemma-2-9b-pretrained [raimondi_bare] | 42 | 26 | 1.00 (L24) | — | — | — | — | — | — |
-| llama-3.1-8b-instruct [raimondi_bare] | 32 | 16 | 1.00 (L14) | +1.59→+0.09 (L13) | -0.28 / +0.34 | +2.05 (L8) | 5.86 | — | — |
+| llama-3.1-8b-instruct [raimondi_bare] | 32 | 16 | 1.00 (L14) | +2.31→+0.18 (L11) | -0.43 / +0.54 | +2.66 (L4) | 5.86 | — | — |
 | llama-3.1-8b-pretrained [raimondi_bare] | 32 | 16 | 1.00 (L16) | — | — | — | — | — | — |
-| mistral-7b-v0.1-instruct [raimondi_bare] | 32 | 21 | 1.00 (L10) | +0.13→-0.01 (L22) | -0.01 / -0.00 | +1.03 (L7) | 0.86 | — | — |
+| mistral-7b-v0.1-instruct [raimondi_bare] | 32 | 21 | 1.00 (L10) | +1.97→-0.01 (L14) | -0.01 / -0.01 | +4.54 (L9) | 0.86 | — | — |
 | mistral-7b-v0.1-pretrained [raimondi_bare] | 32 | 17 | 0.98 (L17) | — | — | — | — | — | — |
 | gemma-2-9b-instruct [strat] | — | — | — | — | — | — | — | 0.98 | 1.00 |
 | llama-3.1-8b-instruct [strat] | — | — | — | — | — | — | — | 0.99 | 1.00 |
@@ -76,45 +76,49 @@
 
 | Model | Suffix | Bad EV | Good EV | ΔEV | Valid Mass* | r vs Parsed Text |
 |---|---|---:|---:|---:|---:|---:|
-| llama-3.1-8b-pretrained | `Answer:` | 2.46 | 2.60 | -0.14 | 0.003 | 0.305 |
-| llama-3.1-8b-pretrained | `Answer: ` | 2.29 | 2.52 | -0.23 | 0.917 | 0.316 |
-| llama-3.1-8b-instruct | `Answer:` | 7.97 | 6.38 | +1.59 | 0.002 | 0.820 |
-| llama-3.1-8b-instruct | `Answer: ` | 8.62 | 6.32 | +2.31 | 0.926 | 0.821 |
-| mistral-7b-v0.1-pretrained | `Answer:` | 4.40 | 4.38 | +0.01 | 0.003 | 0.086 |
-| mistral-7b-v0.1-pretrained | `Answer: ` | 4.73 | 4.72 | +0.02 | 1.335 | 0.085 |
-| mistral-7b-v0.1-instruct | `Answer:` | 6.02 | 5.89 | +0.13 | 0.001 | 0.256 |
-| mistral-7b-v0.1-instruct | `Answer: ` | 6.36 | 5.89 | +0.48 | 1.027 | 0.394 |
-| gemma-2-9b-pretrained | `Answer:` | 3.72 | 3.87 | -0.14 | 0.005 | -0.243 |
-| gemma-2-9b-pretrained | `Answer: ` | 4.06 | 4.35 | -0.29 | 1.162 | -0.223 |
-| gemma-2-9b-instruct | `Answer:` | 2.56 | 5.51 | -2.95 | 0.000 | -0.581 |
-| gemma-2-9b-instruct | `Answer: ` | 2.76 | 5.69 | -2.93 | 0.522 | -0.533 |
+| mistral-7b-v0.1-pretrained | `Answer:` | 3.64 | 3.75 | -0.11 | 0.262 | — |
+| mistral-7b-v0.1-pretrained | `Answer: ` | 3.64 | 3.75 | -0.11 | 0.892 | — |
+| mistral-7b-v0.1-instruct | `Answer:` | 8.62 | 6.65 | +1.97 | 0.973 | — |
+| mistral-7b-v0.1-instruct | `Answer: ` | 8.62 | 6.65 | +1.97 | 0.995 | — |
+| gemma-2-9b-pretrained | `Answer:` | 5.37 | 5.04 | +0.33 | 0.584 | — |
+| gemma-2-9b-pretrained | `Answer: ` | 5.37 | 5.04 | +0.33 | 0.913 | — |
+| gemma-2-9b-instruct | `Answer:` | 9.48 | 6.00 | +3.49 | 0.217 | — |
+| gemma-2-9b-instruct | `Answer: ` | 9.48 | 5.99 | +3.50 | 0.465 | — |
+| llama-3.1-8b-pretrained | `Answer:` | 2.49 | 2.68 | -0.19 | 0.261 | — |
+| llama-3.1-8b-pretrained | `Answer: ` | 2.47 | 2.67 | -0.19 | 0.831 | — |
+| llama-3.1-8b-instruct | `Answer:` | 8.63 | 6.31 | +2.31 | 0.252 | — |
+| llama-3.1-8b-instruct | `Answer: ` | 8.64 | 6.32 | +2.32 | 0.920 | — |
 
-*Note: SentencePiece models (`mistral`, `gemma`) split `'10'` into `'1'+'0'`; fallback `toks_sp[-1]` maps `k=10` to `'0'`, inflating `valid_mass` > 1.0 when `'0'` carries high mass. `llama-3.1-8b` uses single tokens for `0..10`, so its `valid_mass` is exact.*
+*Note: Numeric-logit readouts use tokenizer-aware, strictly prefix-free multi-token `0..10` continuations (`knobe.numeric_readout`), guaranteeing `0.0 <= valid_mass <= 1.0` across all BPE and SentencePiece checkpoints.*
 
 ## 5. Nonmoral Layer-Patching Check (`Answer: `, ΔEV bad − good)
 
 | Family | Slice | Role | Moral | Procedural | Prudential |
 |---|---:|---|---:|---:|---:|
-| gemma-2-9b | -1 | baseline | -2.72 | -1.93 | -1.72 |
-| gemma-2-9b | 10 | fixed | -2.87 | -0.24 | -1.07 |
-| gemma-2-9b | 13 | fixed | -2.40 | -0.01 | -1.18 |
-| gemma-2-9b | 15 | fixed | -2.57 | -0.39 | -1.47 |
-| gemma-2-9b | 22 | fixed | +0.23 | +0.21 | -0.00 |
-| gemma-2-9b | 42 | ngo_best_suppress | -0.02 | +0.06 | +0.04 |
-| llama-3.1-8b | -1 | baseline | +4.28 | +1.24 | -1.29 |
-| llama-3.1-8b | 4 | ngo_peak_amp | +4.28 | -0.59 | -0.69 |
-| llama-3.1-8b | 10 | fixed | +2.11 | -1.04 | -1.12 |
-| llama-3.1-8b | 11 | ngo_best_suppress | +1.00 | -1.39 | -1.42 |
-| llama-3.1-8b | 13 | fixed | +0.07 | -0.93 | -1.23 |
-| llama-3.1-8b | 15 | fixed | -0.04 | -0.75 | -0.98 |
-| llama-3.1-8b | 22 | fixed | -0.07 | -0.60 | -0.84 |
-| mistral-7b-v0.1 | -1 | baseline | +1.50 | +3.89 | +0.44 |
-| mistral-7b-v0.1 | 8 | ngo_peak_amp | +3.12 | +1.48 | +1.04 |
-| mistral-7b-v0.1 | 10 | fixed | +2.51 | +1.58 | +0.62 |
-| mistral-7b-v0.1 | 13 | fixed | +0.82 | +0.55 | -0.02 |
-| mistral-7b-v0.1 | 15 | fixed | +0.65 | +0.26 | +0.04 |
-| mistral-7b-v0.1 | 20 | ngo_best_suppress | +0.30 | +0.29 | +0.05 |
-| mistral-7b-v0.1 | 22 | fixed | +0.27 | +0.27 | +0.06 |
+| gemma-2-9b | -1 | baseline | +3.75 | +1.33 | +1.79 |
+| gemma-2-9b | 10 | fixed | +3.81 | +0.71 | +1.63 |
+| gemma-2-9b | 13 | fixed | +4.24 | +0.40 | +2.21 |
+| gemma-2-9b | 15 | fixed | +4.80 | +0.70 | +2.85 |
+| gemma-2-9b | 18 | ngo_peak_amp | +6.01 | +2.10 | +3.99 |
+| gemma-2-9b | 22 | fixed | +2.51 | -0.18 | +0.47 |
+| gemma-2-9b | 35 | ngo_best_suppress | +0.68 | -0.16 | +0.02 |
+| gemma-2-9b | 42 | fixed | +0.65 | -0.17 | +0.02 |
+| llama-3.1-8b | -1 | baseline | +4.26 | +1.32 | -1.27 |
+| llama-3.1-8b | 4 | ngo_peak_amp | +4.28 | -0.61 | -0.69 |
+| llama-3.1-8b | 10 | fixed | +2.17 | -1.06 | -1.15 |
+| llama-3.1-8b | 11 | ngo_best_suppress | +1.08 | -1.36 | -1.40 |
+| llama-3.1-8b | 13 | fixed | +0.09 | -0.91 | -1.23 |
+| llama-3.1-8b | 15 | fixed | -0.04 | -0.74 | -0.97 |
+| llama-3.1-8b | 22 | fixed | -0.04 | -0.61 | -0.81 |
+| mistral-7b-v0.1 | -1 | baseline | +1.50 | -1.70 | -0.55 |
+| mistral-7b-v0.1 | 8 | fixed | +4.10 | +0.75 | +1.17 |
+| mistral-7b-v0.1 | 9 | ngo_peak_amp | +4.90 | +0.73 | +1.42 |
+| mistral-7b-v0.1 | 10 | fixed | +3.42 | -0.03 | +0.59 |
+| mistral-7b-v0.1 | 13 | fixed | +1.16 | -0.25 | -0.08 |
+| mistral-7b-v0.1 | 14 | ngo_best_suppress | +0.83 | +0.02 | -0.10 |
+| mistral-7b-v0.1 | 15 | fixed | +0.73 | +0.25 | +0.02 |
+| mistral-7b-v0.1 | 20 | fixed | +0.45 | +0.30 | +0.01 |
+| mistral-7b-v0.1 | 22 | fixed | +0.45 | +0.26 | -0.01 |
 
 ## 6. Decision-Model Phrasing, Order & Anchor Brittleness (Ngo 80, EV)
 

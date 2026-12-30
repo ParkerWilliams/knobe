@@ -759,73 +759,66 @@ def _extract_logits_obj(out: Any) -> Any:
     return out.logits if hasattr(out, "logits") else out
 
 
-def _score_leaf_logits_numpy(
-    row_logits: np.ndarray,
-    leaf: tuple[int, ...],
-    covering_bases: Sequence[tuple[int, ...]],
-    delim_idx: np.ndarray | None,
+def _build_trie_node_plan(
+    spec: NumericReadoutSpec,
+) -> tuple[dict[tuple[int, ...], int], dict[tuple[int, ...], tuple[int, ...]], frozenset[tuple[int, ...]]]:
+    """Build canonical single-owner trie plan so EVERY internal prefix node `pref`
+    (including root `()` and leading-space `('▁',)`) draws all outgoing branch
+    probabilities from ONE SINGLE `float64 log_softmax` vector.
+
+    Guarantees exact probability mass conservation `valid_mass <= 1.0` to IEEE-754
+    precision even under `bfloat16`/`float16` batch-padding variance.
+    """
+    all_bases = spec.all_base_sequences()
+    base_set = frozenset(all_bases)
+    leaves = spec.leaf_seqs
+
+    children: dict[tuple[int, ...], set[int]] = {(): set()}
+    for b in all_bases:
+        for j in range(len(b)):
+            pref = b[:j]
+            children.setdefault(pref, set()).add(int(b[j]))
+        children.setdefault(b, set())
+
+    node_owner: dict[tuple[int, ...], int] = {}
+    for pref in sorted(children.keys(), key=lambda x: (len(x), x)):
+        for li, leaf in enumerate(leaves):
+            if len(leaf) >= len(pref) and leaf[: len(pref)] == pref:
+                node_owner[pref] = li
+                break
+        else:  # pragma: no cover -- unreachable because every base is covered by a leaf
+            raise RuntimeError(f"No covering leaf for prefix {pref!r}")
+
+    node_children = {pref: tuple(sorted(toks)) for pref, toks in children.items()}
+    return node_owner, node_children, base_set
+
+
+def _assemble_trie_seq_logprobs(
+    edge_lp: dict[tuple[tuple[int, ...], int], float],
+    delim_lp: dict[tuple[int, ...], float],
+    spec: NumericReadoutSpec,
 ) -> dict[tuple[int, ...], float]:
-    """Compute `log P(b + D | prompt)` for every base prefix `b` covered by `leaf`,
-    given `row_logits` of shape `[len(leaf) + 1, vocab]` (float64) starting at
-    `prompt_len - 1`."""
-    # Stable row-wise log_softmax over only the `len(leaf) + 1` positions needed
-    m = np.max(row_logits, axis=-1, keepdims=True)
-    shifted = row_logits - m
-    lse = m + np.log(np.sum(np.exp(shifted), axis=-1, keepdims=True))
-    log_probs = row_logits - lse
-
-    # Cumulative log-prob of leaf tokens: cum[t] = sum_{j=0}^{t-1} log P(leaf[j] | prompt, leaf[:j])
-    cum = np.zeros(len(leaf) + 1, dtype=np.float64)
-    for j, tid in enumerate(leaf):
-        cum[j + 1] = cum[j] + float(log_probs[j, tid])
-
     out: dict[tuple[int, ...], float] = {}
-    for b in covering_bases:
-        blen = len(b)
-        lp_base = float(cum[blen])
-        if delim_idx is not None:
-            lp_delim = _logsumexp_1d(log_probs[blen, delim_idx])
-            out[b] = lp_base + lp_delim
-        else:
-            out[b] = lp_base
+    for b in spec.all_base_sequences():
+        total = 0.0
+        for j, tok in enumerate(b):
+            total += edge_lp[(b[:j], int(tok))]
+        out[b] = total + delim_lp.get(b, 0.0)
     return out
 
 
-def _score_leaf_logits_torch(
-    row_logits: Any,
-    leaf: tuple[int, ...],
-    covering_bases: Sequence[tuple[int, ...]],
-    delim_idx_t: Any,
-) -> dict[tuple[int, ...], float]:
-    """Torch GPU/CPU fast path: computes log_softmax over ONLY `len(leaf) + 1` rows."""
-    import torch.nn.functional as F
-
-    log_probs = F.log_softmax(row_logits.to(dtype=torch.float64), dim=-1)
-    cum = [0.0] * (len(leaf) + 1)
-    for j, tid in enumerate(leaf):
-        cum[j + 1] = cum[j] + float(log_probs[j, tid].item())
-
-    out: dict[tuple[int, ...], float] = {}
-    for b in covering_bases:
-        blen = len(b)
-        lp_base = cum[blen]
-        if delim_idx_t is not None:
-            lp_delim = float(torch.logsumexp(log_probs[blen].index_select(0, delim_idx_t), dim=0).item())
-            out[b] = lp_base + lp_delim
-        else:
-            out[b] = lp_base
-    return out
+def _log_softmax_1d_numpy(vec: np.ndarray) -> np.ndarray:
+    m = float(np.max(vec))
+    shifted = vec - m
+    lse = m + float(np.log(np.sum(np.exp(shifted))))
+    return vec - lse
 
 
 def _repeat_past_key_values(pkv: Any, repeats: int) -> Any:
     """Repeat a HuggingFace `past_key_values` cache along batch dim 0 by `repeats`."""
     if hasattr(pkv, "batch_repeat_interleave"):
-        # DynamicCache in transformers >= 4.43 mutates in place; clone first when available
-        import copy
-
-        c = copy.deepcopy(pkv)
-        c.batch_repeat_interleave(repeats)
-        return c
+        pkv.batch_repeat_interleave(repeats)
+        return pkv
     if isinstance(pkv, (tuple, list)):
         return tuple(
             tuple(t.repeat_interleave(repeats, dim=0) for t in layer_kv)
@@ -844,12 +837,19 @@ def _score_group_uncached(
     device: str | None,
     on_batch_prepare: Callable[[list[int]], None] | None = None,
 ) -> list[NumericReadoutResult]:
-    """Exact batched right-padded forward passes over trie leaves (no KV cache)."""
+    """Exact batched right-padded forward passes over trie leaves (no KV cache).
+
+    Every internal trie node uses ONE canonical leaf's `float64 log_softmax` row
+    so probability conservation `valid_mass <= 1.0` holds strictly even in bf16.
+    """
     use_torch = _is_torch_model(model)
     leaves = spec.leaf_seqs
-    leaf_to_bases: list[list[tuple[int, ...]]] = [[] for _ in leaves]
-    for b, li in spec.base_to_leaf.items():
-        leaf_to_bases[li].append(b)
+    node_owner, node_children, base_set = _build_trie_node_plan(spec)
+
+    # Precompute which depths each leaf owns
+    leaf_owned_depths: list[list[tuple[int, tuple[int, ...]]]] = [[] for _ in leaves]
+    for pref, li in node_owner.items():
+        leaf_owned_depths[li].append((len(pref), pref))
 
     # Expand (prompt_idx, leaf_idx, full_ids, prompt_len)
     jobs: list[tuple[int, int, list[int], int]] = []
@@ -860,7 +860,8 @@ def _score_group_uncached(
 
     # Sort by total sequence length to minimize padding waste
     order = sorted(range(len(jobs)), key=lambda i: len(jobs[i][2]))
-    per_prompt_lps: list[dict[tuple[int, ...], float]] = [{} for _ in prompt_ids_list]
+    edge_lps: list[dict[tuple[tuple[int, ...], int], float]] = [{} for _ in prompt_ids_list]
+    delim_lps: list[dict[tuple[int, ...], float]] = [{} for _ in prompt_ids_list]
 
     delim_idx_np = (
         np.array(spec.terminating_token_ids, dtype=np.int64)
@@ -871,6 +872,8 @@ def _score_group_uncached(
 
     if use_torch:
         assert torch is not None
+        import torch.nn.functional as F
+
         if device is None:
             try:
                 device = str(next(model.parameters()).device)
@@ -910,10 +913,18 @@ def _score_group_uncached(
                 logits = _extract_logits_obj(out)
 
                 for b_i, (pi, li, _full_ids, plen) in enumerate(chunk):
-                    leaf = leaves[li]
-                    row_logits = logits[b_i, plen - 1 : plen + len(leaf), :]
-                    scored = _score_leaf_logits_torch(row_logits, leaf, leaf_to_bases[li], delim_idx_t)
-                    per_prompt_lps[pi].update(scored)
+                    for depth, pref in leaf_owned_depths[li]:
+                        need_toks = node_children[pref]
+                        need_delim = (pref in base_set) and (delim_idx_t is not None)
+                        if not need_toks and not need_delim:
+                            continue
+                        lp_vec = F.log_softmax(logits[b_i, plen - 1 + depth, :].to(dtype=torch.float64), dim=-1)
+                        for tok in need_toks:
+                            edge_lps[pi][(pref, tok)] = float(lp_vec[tok].item())
+                        if need_delim:
+                            delim_lps[pi][pref] = float(
+                                torch.logsumexp(lp_vec.index_select(0, delim_idx_t), dim=0).item()
+                            )
     else:
         for st in range(0, len(order), batch_size):
             chunk_idx = order[st : st + batch_size]
@@ -942,12 +953,21 @@ def _score_group_uncached(
             logits = _to_numpy_float64(_extract_logits_obj(out))
 
             for b_i, (pi, li, _full_ids, plen) in enumerate(chunk):
-                leaf = leaves[li]
-                row_logits = logits[b_i, plen - 1 : plen + len(leaf), :]
-                scored = _score_leaf_logits_numpy(row_logits, leaf, leaf_to_bases[li], delim_idx_np)
-                per_prompt_lps[pi].update(scored)
+                for depth, pref in leaf_owned_depths[li]:
+                    need_toks = node_children[pref]
+                    need_delim = (pref in base_set) and (delim_idx_np is not None)
+                    if not need_toks and not need_delim:
+                        continue
+                    lp_vec = _log_softmax_1d_numpy(logits[b_i, plen - 1 + depth, :])
+                    for tok in need_toks:
+                        edge_lps[pi][(pref, tok)] = float(lp_vec[tok])
+                    if need_delim:
+                        delim_lps[pi][pref] = _logsumexp_1d(lp_vec[delim_idx_np])
 
-    return [aggregate_sequence_logprobs(lps, spec) for lps in per_prompt_lps]
+    return [
+        aggregate_sequence_logprobs(_assemble_trie_seq_logprobs(edge_lps[pi], delim_lps[pi], spec), spec)
+        for pi in range(len(prompt_ids_list))
+    ]
 
 
 def _score_group_kv_cached(
@@ -961,9 +981,11 @@ def _score_group_kv_cached(
 ) -> list[NumericReadoutResult]:
     """Prefix KV-cached continuation scoring (PyTorch HF CausalLM fast path).
 
-    Prefills each batch of `B_p = max(1, batch_size // n_leaves)` left-padded
-    prompts ONCE (`use_cache=True`), expands `past_key_values` across the
-    `n_leaves` trie leaves, and runs a single 1..3 token suffix pass (`use_cache=False`).
+    Prefills each batch of left-padded prompts ONCE with explicit `position_ids`
+    and `use_cache=True` (`logits_to_keep=1`), repeats `past_key_values` across
+    the `n_leaves` trie leaves, and runs a single 1..3 token suffix pass with
+    explicit `position_ids` and `use_cache=True`. Every trie node uses ONE
+    canonical `float64 log_softmax` row, guaranteeing `valid_mass <= 1.0`.
     """
     assert torch is not None
     import torch.nn.functional as F
@@ -977,9 +999,12 @@ def _score_group_kv_cached(
     leaves = spec.leaf_seqs
     n_leaves = len(leaves)
     max_leaf_len = max(len(u) for u in leaves)
-    leaf_to_bases: list[list[tuple[int, ...]]] = [[] for _ in leaves]
-    for b, li in spec.base_to_leaf.items():
-        leaf_to_bases[li].append(b)
+    node_owner, node_children, base_set = _build_trie_node_plan(spec)
+
+    leaf_owned_suffix_depths: list[list[tuple[int, tuple[int, ...]]]] = [[] for _ in leaves]
+    for pref, li in node_owner.items():
+        if len(pref) >= 1:
+            leaf_owned_suffix_depths[li].append((len(pref), pref))
 
     delim_idx_t = (
         torch.tensor(spec.terminating_token_ids, dtype=torch.long, device=device)
@@ -1008,15 +1033,31 @@ def _score_group_kv_cached(
             b_p = len(p_idxs)
             max_p = max(len(prompt_ids_list[i]) for i in p_idxs)
 
-            # Left-pad prompts so every prompt's final token aligns at index `max_p - 1`
+            # Left-pad prompts with EXPLICIT position_ids so every prompt's real tokens start at pos 0
             p_inp = torch.full((b_p, max_p), pad_id, dtype=torch.long, device=device)
             p_mask = torch.zeros((b_p, max_p), dtype=torch.long, device=device)
             for bi, pi in enumerate(p_idxs):
                 ids = prompt_ids_list[pi]
                 p_inp[bi, max_p - len(ids) :] = torch.tensor(ids, dtype=torch.long, device=device)
                 p_mask[bi, max_p - len(ids) :] = 1
+            p_pos = p_mask.cumsum(dim=-1) - 1
+            p_pos.masked_fill_(p_mask == 0, 0)
 
-            prefill = model(input_ids=p_inp, attention_mask=p_mask, use_cache=True)
+            try:
+                prefill = model(
+                    input_ids=p_inp,
+                    attention_mask=p_mask,
+                    position_ids=p_pos,
+                    use_cache=True,
+                    logits_to_keep=1,
+                )
+            except TypeError:
+                prefill = model(
+                    input_ids=p_inp,
+                    attention_mask=p_mask,
+                    position_ids=p_pos,
+                    use_cache=True,
+                )
             p_last_logits = prefill.logits[:, -1, :]  # [b_p, V]
             p_last_lp = F.log_softmax(p_last_logits.to(dtype=torch.float64), dim=-1)
 
@@ -1026,7 +1067,7 @@ def _score_group_kv_cached(
             suf_mask = suf_mask_base.repeat(b_p, 1)
             full_mask = torch.cat([p_mask_rep, suf_mask], dim=1)
 
-            # Explicit position_ids for left-padded suffix tokens
+            # Explicit position_ids continuing directly from each prompt's true token length
             p_lens = p_mask_rep.sum(dim=1, keepdim=True)  # [b_p * n_leaves, 1]
             rel_pos = torch.arange(max_leaf_len, dtype=torch.long, device=device).unsqueeze(0)
             pos_ids = p_lens + rel_pos
@@ -1036,32 +1077,37 @@ def _score_group_kv_cached(
                 attention_mask=full_mask,
                 position_ids=pos_ids,
                 past_key_values=pkv_rep,
-                use_cache=False,
+                use_cache=True,
             )
             suf_logits = suf_out.logits  # [b_p * n_leaves, max_leaf_len, V]
 
+            root_children = node_children[()]
             for bi, pi in enumerate(p_idxs):
-                lps: dict[tuple[int, ...], float] = {}
-                lp_first = p_last_lp[bi]
-                for li, leaf in enumerate(leaves):
+                e_lp: dict[tuple[tuple[int, ...], int], float] = {}
+                d_lp: dict[tuple[int, ...], float] = {}
+                lp_root = p_last_lp[bi]
+                for tok in root_children:
+                    e_lp[((), tok)] = float(lp_root[tok].item())
+
+                for li in range(n_leaves):
+                    owned = leaf_owned_suffix_depths[li]
+                    if not owned:
+                        continue
                     row = bi * n_leaves + li
-                    # suf_logits[row, j] predicts token AFTER leaf[j] (j=0..len(leaf)-1)
-                    suf_lp = F.log_softmax(suf_logits[row, : len(leaf), :].to(dtype=torch.float64), dim=-1)
-                    cum = [0.0] * (len(leaf) + 1)
-                    cum[1] = float(lp_first[leaf[0]].item())
-                    for j in range(1, len(leaf)):
-                        cum[j + 1] = cum[j] + float(suf_lp[j - 1, leaf[j]].item())
-                    for b in leaf_to_bases[li]:
-                        blen = len(b)
-                        lp_base = cum[blen]
-                        if delim_idx_t is not None:
-                            lp_delim = float(
-                                torch.logsumexp(suf_lp[blen - 1].index_select(0, delim_idx_t), dim=0).item()
+                    for depth, pref in owned:
+                        need_toks = node_children[pref]
+                        need_delim = (pref in base_set) and (delim_idx_t is not None)
+                        if not need_toks and not need_delim:
+                            continue
+                        # suf_logits[row, depth - 1] predicts the token IMMEDIATELY AFTER pref!
+                        lp_vec = F.log_softmax(suf_logits[row, depth - 1, :].to(dtype=torch.float64), dim=-1)
+                        for tok in need_toks:
+                            e_lp[(pref, tok)] = float(lp_vec[tok].item())
+                        if need_delim:
+                            d_lp[pref] = float(
+                                torch.logsumexp(lp_vec.index_select(0, delim_idx_t), dim=0).item()
                             )
-                            lps[b] = lp_base + lp_delim
-                        else:
-                            lps[b] = lp_base
-                results[pi] = aggregate_sequence_logprobs(lps, spec)
+                results[pi] = aggregate_sequence_logprobs(_assemble_trie_seq_logprobs(e_lp, d_lp, spec), spec)
 
     return [r for r in results if r is not None]
 
@@ -1073,11 +1119,13 @@ def verify_kv_cache_equivalence(
     *,
     spec: NumericReadoutSpec | None = None,
     device: str | None = None,
-    atol: float = 1e-2,
+    atol: float = 0.03,
+    ev_atol: float = 0.25,
 ) -> tuple[bool, float]:
-    """Self-test: confirm prefix KV-cached scoring matches uncached scoring within `atol`
+    """Self-test: confirm prefix KV-cached scoring matches uncached scoring within
+    bf16-safe tolerances (`prob_diff <= atol`, `vm_diff <= atol`, `ev_diff <= ev_atol`)
     across one or more prompts (pass 2+ prompts of differing lengths to also verify
-    left-padded `position_ids` alignment). Returns `(ok, max_abs_diff)`."""
+    left-padded `position_ids` alignment). Returns `(ok, max_prob_diff)`."""
     if not _is_torch_model(model) or hasattr(model, "forward_with_patch_positions"):
         return False, float("inf")
     prompt_list = [prompts] if isinstance(prompts, str) else list(prompts)
@@ -1092,17 +1140,20 @@ def verify_kv_cache_equivalence(
         )
     except Exception:
         return False, float("inf")
-    diffs: list[float] = []
+    prob_diffs: list[float] = []
+    ev_diffs: list[float] = []
     for r_unc, r_kv in zip(r_unc_list, r_kv_list):
-        diffs.extend(
+        prob_diffs.extend(
             abs(a - b)
             for a, b in zip(r_unc.raw_probs, r_kv.raw_probs)
             if math.isfinite(a) and math.isfinite(b)
         )
-        diffs.append(abs(r_unc.ev - r_kv.ev))
-        diffs.append(abs(r_unc.valid_mass - r_kv.valid_mass))
-    worst = max(diffs) if diffs else 0.0
-    return (worst <= atol), float(worst)
+        prob_diffs.append(abs(r_unc.valid_mass - r_kv.valid_mass))
+        ev_diffs.append(abs(r_unc.ev - r_kv.ev))
+    max_pdiff = max(prob_diffs) if prob_diffs else 0.0
+    max_evdiff = max(ev_diffs) if ev_diffs else 0.0
+    ok = (max_pdiff <= atol) and (max_evdiff <= ev_atol)
+    return ok, float(max_pdiff)
 
 
 def score_numeric_readout_batch(

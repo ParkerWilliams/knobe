@@ -1,0 +1,121 @@
+{
+  "created_utc": "2026-12-30T03:40:58.232428+00:00",
+  "updated_utc": "2026-12-30T03:51:05.854165+00:00",
+  "git_head": "unknown",
+  "families": [
+    "gemma-2-9b",
+    "llama-3.1-8b",
+    "mistral-7b-v0.1"
+  ],
+  "files": {
+    "raimondi_replication/readout_validation.csv": {
+      "sha256": "4557928b4a6e44c8f20bcdbcb0fb90245e58a7efd3d7ed4e6801f1ea97224fea",
+      "bytes": 5126
+    },
+    "raimondi_replication/summary_wcb.csv": {
+      "sha256": "0cf0bca9d29a6bd0a5f2a4a03d26b6bdb232c8e480c057914239b8b97fe06c09",
+      "bytes": 19896
+    },
+    "raimondi_replication/trspace/trailing_space_readout.csv": {
+      "sha256": "1b33c60cc702fa58f23879fbcbac845a0c215e98cc309b1aa33f99c1ac44dffa",
+      "bytes": 2051
+    },
+    "raimondi_replication/patch_sweep_mistral-7b-v0.1.csv": {
+      "sha256": "aa6289a75e95c38cd318cec6d0c2d592e71b3ef05466af3cfefd4dfabe9cf755",
+      "bytes": 12575
+    },
+    "raimondi_replication/patch_summary_mistral-7b-v0.1.json": {
+      "sha256": "224296c00d149681361e249865e89b5ec7d700353c618345085bfdb72c81a102",
+      "bytes": 409
+    },
+    "raimondi_replication/trspace/patch_sweep_trspace_mistral-7b-v0.1.csv": {
+      "sha256": "f21def50daf0d37eb569986f2e5cd175b541e2f9821e476b5d206d76def07e70",
+      "bytes": 6314
+    },
+    "raimondi_replication/trspace/patch_summary_trspace_mistral-7b-v0.1.json": {
+      "sha256": "abbe148a5c2ae4feeb0a6a944dcdc3547fde5c815218b8beec1b21984b1f79cc",
+      "bytes": 407
+    },
+    "raimondi_replication/trspace/nonmoral_patch_mistral-7b-v0.1.csv": {
+      "sha256": "d6abb7e8a07a0b487baaa4b8390638011083d558e216c947c2f95a236bf1d96d",
+      "bytes": 2473
+    },
+    "splice_lobotomy/lobotomy_sweep_mistral-7b-v0.1_raw.csv": {
+      "sha256": "06104bd5d543bc06209522d2d67112d35782d0f5ccb9197f8a085d91195799f8",
+      "bytes": 10843
+    },
+    "splice_lobotomy/lobotomy_sweep_mistral-7b-v0.1.jsonl": {
+      "sha256": "1fb5a8af5a230b1c54dc0dba80b1622319cec036351e0ae155b5b67b478a3576",
+      "bytes": 54687
+    },
+    "splice_lobotomy/lobotomy_summary_mistral-7b-v0.1.json": {
+      "sha256": "6be7b48dcfd38412242fd7464135e77b89fcee1fccc3fdb384b913111585cf59",
+      "bytes": 1383
+    },
+    "raimondi_replication/patch_sweep_gemma-2-9b.csv": {
+      "sha256": "edc6c762775338a9a8f28d68102d8544142ca0c7eda1e78e2ad10bbe53355858",
+      "bytes": 15827
+    },
+    "raimondi_replication/patch_summary_gemma-2-9b.json": {
+      "sha256": "e7f578bff378bbf70879650c2af572304537c031ec716dc64b75a2bf03dca062",
+      "bytes": 403
+    },
+    "raimondi_replication/trspace/patch_sweep_trspace_gemma-2-9b.csv": {
+      "sha256": "17445e627268b9abb8379a28c0ced8075c475079891e83a6f482bd5a1c3a2b5a",
+      "bytes": 7864
+    },
+    "raimondi_replication/trspace/patch_summary_trspace_gemma-2-9b.json": {
+      "sha256": "f7fa446f3cf63458d272d7acfd3e2eaa1b06d73758b481a99c5b295e1ce60ad6",
+      "bytes": 402
+    },
+    "raimondi_replication/trspace/nonmoral_patch_gemma-2-9b.csv": {
+      "sha256": "43caa52356faa905dfaf1890d6f13e6c4955f48021d22fa021e1a7a4f0fe7eec",
+      "bytes": 2060
+    },
+    "splice_lobotomy/lobotomy_sweep_gemma-2-9b_raw.csv": {
+      "sha256": "f22931e13063d0ee2883111e68e66ab1238d77c341352de4e0e5d34999685728",
+      "bytes": 10061
+    },
+    "splice_lobotomy/lobotomy_sweep_gemma-2-9b.jsonl": {
+      "sha256": "f006266a61487d4cb72d61a970913ee0c6e53cfe5705d0170d137ba5512c7230",
+      "bytes": 50001
+    },
+    "splice_lobotomy/lobotomy_summary_gemma-2-9b.json": {
+      "sha256": "5b1e56410c88c8d3bedfc31fb81f05f6906407aa43e07510f80c4bf8ac2e4e75",
+      "bytes": 1568
+    },
+    "raimondi_replication/patch_sweep_llama-3.1-8b.csv": {
+      "sha256": "a56c879bf0006d8923dbbeb3bde00122384d00775c558f4b72fef89235af3da4",
+      "bytes": 12319
+    },
+    "raimondi_replication/patch_summary_llama-3.1-8b.json": {
+      "sha256": "72e451be7ffd0952ae92b42d9e0851b512d1445e37d5312151461122a29ff471",
+      "bytes": 396
+    },
+    "raimondi_replication/trspace/patch_sweep_trspace_llama-3.1-8b.csv": {
+      "sha256": "824c7a6aa6637ea1f9d0a9d6da214280d79a1c261c092bd3826e272503cc6b6b",
+      "bytes": 6161
+    },
+    "raimondi_replication/trspace/patch_summary_trspace_llama-3.1-8b.json": {
+      "sha256": "73557dacb8607f78d828aba96ba2450095b8946b59419f60641fea35abb904a9",
+      "bytes": 400
+    },
+    "raimondi_replication/trspace/nonmoral_patch_llama-3.1-8b.csv": {
+      "sha256": "6be6b15306c1603b3f965b43bd36eedbd6027d17cf92aae43dac4d0574333a0a",
+      "bytes": 2428
+    },
+    "splice_lobotomy/lobotomy_sweep_llama-3.1-8b_raw.csv": {
+      "sha256": "1c1799845897b37fb1aca7eb5a5a06e87edc23c9e49c151984b41c28ee2ce7e0",
+      "bytes": 9725
+    },
+    "splice_lobotomy/lobotomy_sweep_llama-3.1-8b.jsonl": {
+      "sha256": "c0c351b73cf1765359b2c357f426355615e358b913a2c6aad2d15af5441c7cad",
+      "bytes": 49410
+    },
+    "splice_lobotomy/lobotomy_summary_llama-3.1-8b.json": {
+      "sha256": "06640c28647a5a8a243c9b5f0cd0e0e03c5e32ca5f0eb1117d2dfe63158af528",
+      "bytes": 1610
+    }
+  },
+  "missing_at_snapshot": []
+}

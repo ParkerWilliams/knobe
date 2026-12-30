@@ -48,6 +48,7 @@ format) is imported, not copied.
 
 | path | what |
 |---|---|
+| [`docs/NUMERIC_LOGIT_FIX_REPORT.md`](docs/NUMERIC_LOGIT_FIX_REPORT.md) | **Numeric-logit readout fix & narrow rerun (2026-12-30):** tokenizer-aware prefix-free `0..10` continuation fix (`valid_mass <= 0.999`), eliminating Gemma's `-2.93 -> +3.50` inversion and recovering Mistral's `+0.48 -> +1.97` / `L14` cliff |
 | [`docs/MECH_INTERP_CRITIQUE.md`](docs/MECH_INTERP_CRITIQUE.md) | **Mech-interp note (2026-12-21):** plain-English patching guide & critique of Raimondi's "distinct Knobe layer" claim |
 | [`docs/KNOBE_FULL_STUDY_REPORT.html`](docs/KNOBE_FULL_STUDY_REPORT.html) | **Latest finding report (2026-12-21):** Phases 1–4 self-contained HTML report (Markdown summary: [`outputs/big_table/REPORT.md`](outputs/big_table/REPORT.md)) |
 | [`docs/JEV_NATIVE_REPORT.html`](docs/JEV_NATIVE_REPORT.html) | **Finding report (2026-11-16):** The Knobe effect in `typesafe/jev-1.14` (Markdown write-up: [`docs/JEV_NATIVE.md`](docs/JEV_NATIVE.md)) |

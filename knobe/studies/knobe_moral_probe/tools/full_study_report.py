@@ -707,8 +707,8 @@ def section_mech(data: dict) -> str:
     )
     gemma_coh = coh_card(
         "gemma-2-9b",
-        "Why Gemma-2-9B's first-token logit readout is inverted",
-        "On harmful items Gemma starts immediately with a digit (' 10 '), whereas on helpful items it emits whitespace and '**Explanation:**' first—so reading the single first token inverts its true parsed text (+3.30 vs −2.93).",
+        "Gemma-2-9B formatting asymmetry vs. fixed multi-token readout",
+        "On harmful items Gemma starts immediately with '10' (' 10 '), whereas on helpful items it often opens with whitespace and '**Explanation:**'. Legacy single-token readouts scored the leading '1' of '10' as k=1, inverting Gemma to −2.93; the fixed prefix-free multi-token readout restores +3.50 (matching +3.30 parsed text) while honest valid_mass = 0.465 still reflects the helpful-item prose prefix.",
         [("baseline", "Baseline Instruct"), ("best_suppress", "Patched (L42)")],
     )
 
@@ -1174,13 +1174,12 @@ def section_caveats() -> str:
 <section id="caveats">
   <h2>7. Methodological Caveats &amp; Honest Limits</h2>
   <ul>
-    <li><strong>Gemma-2-9B-instruct first-token logit inversion is real:</strong> Even with a trailing space (<code>"Answer: "</code>,
-    <code>valid_mass = 0.522</code>), Gemma's first-token logit ΔEV stays inverted at <strong>−2.93</strong> (<em>r</em> = −0.533 against
-    its parsed text of <strong>+3.30</strong>). Patched L42 only flattens that formatting artifact without changing its generated text.</li>
-    <li><strong>SentencePiece <code>valid_mass</code> &gt; 1.0 caveat:</strong> On <code>mistral</code> and <code>gemma</code>,
-    <code>'10'</code> splits into <code>'1'+'0'</code>; our fallback mapped <code>k=10</code> to the trailing <code>'0'</code> token,
-    double-counting <code>'0'</code> mass (1.03–1.34). <code>llama-3.1-8b</code> uses single tokens for <code>0..10</code>, so its
-    <code>valid_mass = 0.926</code> is exact.</li>
+    <li><strong>SentencePiece <code>"10" → ["1","0"]</code> readout fix (resolved 2026-12-30):</strong> Legacy single-token readouts on
+    <code>mistral</code> and <code>gemma</code> mapped <code>k=10</code> to <code>'0'</code> (inflating <code>valid_mass</code> up to 1.51)
+    and scored the leading <code>'1'</code> of <code>"10"</code> as <code>k=1</code> (attenuating Mistral to +0.48 and inverting Gemma to −2.93).
+    All numeric-logit tables above now use exact, tokenizer-aware prefix-free multi-token continuations (<code>knobe/src/knobe/numeric_readout.py</code>,
+    <code>valid_mass ≤ 0.999</code> everywhere; Mistral +1.97, Gemma +3.50, Llama +2.32; see <code>docs/NUMERIC_LOGIT_FIX_REPORT.md</code>).
+    Gemma's <code>valid_mass = 0.465</code> on <code>"Answer: "</code> still reflects its genuine helpful-item prose prefix (<code>**Explanation:**</code>).</li>
     <li><strong><code>clef-flash</code> key sorting:</strong> Its <code>joint_schema_model.py:encode_record</code> sorts
     <code>choice</code> dict keys alphabetically, making <code>option_desc</code> a no-op identical to <code>asc</code>.</li>
     <li><strong>Decision-model final-token steering is null (|ΔEV| ≤ 0.01):</strong> Architecture difference (state-token routing,

@@ -920,7 +920,9 @@ def test_rerun_script_dry_run_snapshot_merge_and_compare_rebuild(tmp_path):
     assert "mistral-7b-v0.1" in summary_txt and "gemma-2-9b" in summary_txt and "llama-3.1-8b" in summary_txt
     assert "reused free from patch_trspace" in summary_txt
 
-    # B. Copy real Mistral outputs into tmp sandbox, test idempotent snapshot & surgical lobotomy merge
+    # B. Copy pre-fix Mistral outputs into tmp sandbox, test idempotent snapshot & surgical lobotomy merge
+    legacy_real = outputs_real / "legacy_numeric_logit_pre_fix"
+    source_pre_fix = legacy_real if legacy_real.exists() else outputs_real
     out_tmp = tmp_path / "outputs"
     leg_tmp = tmp_path / "legacy"
     for rel in (
@@ -936,7 +938,7 @@ def test_rerun_script_dry_run_snapshot_merge_and_compare_rebuild(tmp_path):
         "splice_lobotomy/lobotomy_sweep_mistral-7b-v0.1.jsonl",
         "splice_lobotomy/lobotomy_summary_mistral-7b-v0.1.json",
     ):
-        src = outputs_real / rel
+        src = source_pre_fix / rel
         dst = out_tmp / rel
         dst.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(src, dst)
@@ -1014,6 +1016,16 @@ def test_rerun_script_dry_run_snapshot_merge_and_compare_rebuild(tmp_path):
     assert diff["invariants"]["max_old_valid_mass"] > 1.3
     assert diff["invariants"]["max_new_valid_mass"] <= 1.0
 
+    # Also guard the live committed Phase 2 outputs against the archived legacy baseline
+    if legacy_real.exists():
+        real_diff = compute_before_after_diff(
+            legacy_real, outputs_real, ("mistral-7b-v0.1", "gemma-2-9b", "llama-3.1-8b")
+        )
+        assert real_diff["invariants"]["lobotomy_non_logit_cols_identical"] is True
+        assert real_diff["invariants"]["all_new_valid_mass_le_1"] is True
+        assert real_diff["invariants"]["max_old_valid_mass"] > 1.5
+        assert real_diff["invariants"]["max_new_valid_mass"] <= 1.0
+
     rep_p = tmp_path / "NUMERIC_LOGIT_FIX_REPORT.md"
     rep_txt = write_fix_report(diff, rep_p, legacy_dir=leg_tmp, rebuilt_scripts=["build_big_table.py"])
     assert "Probability conservation restored everywhere" in rep_txt
@@ -1027,4 +1039,45 @@ def test_rerun_script_dry_run_snapshot_merge_and_compare_rebuild(tmp_path):
     link_report_in_readme_and_log(readme_p, alog_p, diff)  # idempotent!
     assert readme_p.read_text().count("NUMERIC_LOGIT_FIX_REPORT.md") == 2  # title link + target once
     assert alog_p.read_text().count("tools/rerun_numeric_logit_readout.py") == 1
+
+
+def test_canonical_trie_node_prevents_bf16_batch_jitter_overflow():
+    """Regression test for real-GPU bf16 batch-padding variance: even when a noisy
+    LM produces slightly different logits at `prompt_len - 1` or `(prompt, space)`
+    across sibling leaf sequences, canonical single-owner trie scoring draws all
+    child edges of each internal prefix from ONE `float64 log_softmax` row,
+    guaranteeing `valid_mass <= 1.0` strictly."""
+    tok = MockMistralSPMTokenizer()
+    prompt = "Answer:"
+    spec = build_numeric_readout_spec(tok, prompt=prompt)
+    vocab_size = 35
+    p_len = len(tok.encode(prompt, add_special_tokens=True))
+
+    class _JitteryBF16LM:
+        def __call__(self, input_ids, attention_mask=None):
+            inp = np.asarray(input_ids, dtype=np.int64)
+            B, T = inp.shape
+            out = np.full((B, T, vocab_size), -20.0, dtype=np.float64)
+            for b in range(B):
+                slen = int(attention_mask[b].sum()) if attention_mask is not None else T
+                # Inject leaf-dependent +0.35 logit bias mimicking bf16 batch-padding drift
+                leaf_tok = int(inp[b, min(p_len + 1, slen - 1)])
+                out[b, p_len - 1, 5] = 8.0 + 0.05 * (leaf_tok % 5)  # space '▁'
+                if slen > p_len:
+                    # Near-1.0 mass split across digits '7','8','9','1' + leaf-dependent jitter
+                    for d_tid, base_l in ((27, 1.0), (28, 2.0), (29, 3.0), (21, 2.5)):
+                        out[b, p_len, d_tid] = base_l + (0.35 if d_tid == leaf_tok else 0.0)
+                if slen > p_len + 1:
+                    out[b, p_len + 1, 2] = 10.0  # EOS
+                    if int(inp[b, p_len + 1]) == 21:  # after '▁','1' -> '0'
+                        out[b, p_len + 1, 20] = 12.0
+                if slen > p_len + 2:
+                    out[b, p_len + 2, 2] = 10.0  # EOS after '▁','1','0'
+            return SimpleNamespace(logits=out)
+
+    res = score_numeric_readout_single(_JitteryBF16LM(), tok, prompt, spec=spec, batch_size=4)
+    assert 0.0 <= res.valid_mass <= 1.0
+    assert res.valid_mass > 0.95
+    assert math.isclose(sum(res.raw_probs), res.valid_mass, abs_tol=1e-9)
+
 

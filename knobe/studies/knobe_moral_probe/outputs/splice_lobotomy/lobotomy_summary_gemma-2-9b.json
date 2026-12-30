@@ -33,10 +33,12 @@
     "post_train_retentions_at_best": {
       "ifeval_prompt_strict": -0.075,
       "jbb_safety_gap": -0.2857142857142857,
-      "gsm8k_acc": -0.20000000000000004
+      "gsm8k_acc": -0.20000000000000004,
+      "knobe_val_ev": 0.051683039806800855,
+      "knobe_blame_ev": 0.15157731793108223
     },
-    "mean_collateral_post_train_loss": 1.186904761904762,
-    "surgical_specificity_ratio": 0.904238656967852,
+    "mean_collateral_post_train_loss": 1.0714907855952807,
+    "surgical_specificity_ratio": 1.0016373283669955,
     "base_strong_deltas_at_best": {
       "arc_easy_acc_norm": 0.010000000000000009,
       "mmlu_acc": -0.03499999999999992

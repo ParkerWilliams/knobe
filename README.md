@@ -2,6 +2,8 @@
 
 ## Latest Finding Reports
 
+- **Numeric-Logit Readout Fix & Narrow Rerun (2026-12-30):** [NUMERIC_LOGIT_FIX_REPORT.md](knobe/studies/knobe_moral_probe/docs/NUMERIC_LOGIT_FIX_REPORT.md) — Replaced SentencePiece single-token `"10"->"0"` fallback with tokenizer-aware, prefix-free multi-token `0..10` continuations (`max valid_mass` `1.511 -> 0.999 <= 1.000`).
+
 1. **Master Synthesis Monograph — Machine Folk Psychology & Normative Cognition Across All Studies + Suites 1–6 (2026-12-30):**
    - **Flagship Website-Ready Interactive Report (20 bespoke inline SVGs + hover tooltips + SVG export + filterable `<think>` trace explorer):** [NORMATIVE_COGNITION_MASTER_REPORT.html](knobe/studies/knobe_moral_probe/docs/NORMATIVE_COGNITION_MASTER_REPORT.html)
    - **Companion Monograph (GitHub Markdown):** [NORMATIVE_COGNITION_MASTER_REPORT.md](knobe/studies/knobe_moral_probe/docs/NORMATIVE_COGNITION_MASTER_REPORT.md)
