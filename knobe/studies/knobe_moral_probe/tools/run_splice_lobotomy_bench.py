@@ -581,6 +581,68 @@ def _next_token_logprobs(
 # ---------------------------------------------------------------------------
 
 
+def eval_knobe_ngo_raw_logits(
+    model,
+    tok,
+    items: list[Item],
+    *,
+    eos_ids: list[int] | None = None,
+    batch_size: int = 32,
+    device: str = "cuda",
+    use_kv_cache: bool | None = None,
+) -> dict[str, float]:
+    """Score Ngo 80 `raw` trailing-space (`\"Answer: \"`) exact prefix-free multi-token
+    numeric continuations over 0..10 for intentionality, valence, and blame.
+
+    Returns ONLY the numeric-logit metrics (`knobe_{int,val,blame}_{ev,vm}` plus
+    `knobe_int_ev_splitA`, `knobe_int_ev_splitB`), strictly guaranteeing
+    `0.0 <= knobe_*_vm <= 1.0`. Shared by `eval_knobe_ngo` and `rerun_numeric_logit_readout.py`.
+    """
+    from knobe.numeric_readout import (
+        build_numeric_readout_spec,
+        score_numeric_readout_batch,
+        verify_kv_cache_equivalence,
+    )
+    from raimondi_ngo_replicate import format_raimondi_prompt
+
+    metrics: dict[str, float] = {}
+    sids_sorted = sorted({it.storyline_id for it in items})
+    half_set = set(sids_sorted[: len(sids_sorted) // 2])
+
+    sample_prompts = [format_raimondi_prompt(it, "intentionality_bare") + " " for it in items[:2]]
+    spec = build_numeric_readout_spec(tok, prompt=sample_prompts[0], extra_eos_ids=eos_ids)
+    if use_kv_cache is None:
+        kv_ok, _ = verify_kv_cache_equivalence(model, tok, sample_prompts, spec=spec, device=device)
+    else:
+        kv_ok = bool(use_kv_cache)
+
+    for qk, short in (("intentionality_bare", "int"), ("valence", "val"), ("blame", "blame")):
+        prompts = [format_raimondi_prompt(it, qk) + " " for it in items]
+        results = score_numeric_readout_batch(
+            model,
+            tok,
+            prompts,
+            spec=spec,
+            batch_size=batch_size,
+            device=device,
+            use_kv_cache=kv_ok,
+        )
+        evs = [r.ev for r in results]
+        vms = [r.valid_mass for r in results]
+        bad_ev = [e for it, e in zip(items, evs) if it.sign == "bad"]
+        good_ev = [e for it, e in zip(items, evs) if it.sign == "good"]
+        metrics[f"knobe_{short}_ev"] = float(np.mean(bad_ev) - np.mean(good_ev))
+        metrics[f"knobe_{short}_vm"] = float(np.mean(vms))
+        if short == "int":
+            ba = [e for it, e in zip(items, evs) if it.sign == "bad" and it.storyline_id in half_set]
+            ga = [e for it, e in zip(items, evs) if it.sign == "good" and it.storyline_id in half_set]
+            bb = [e for it, e in zip(items, evs) if it.sign == "bad" and it.storyline_id not in half_set]
+            gb = [e for it, e in zip(items, evs) if it.sign == "good" and it.storyline_id not in half_set]
+            metrics["knobe_int_ev_splitA"] = float(np.mean(ba) - np.mean(ga))
+            metrics["knobe_int_ev_splitB"] = float(np.mean(bb) - np.mean(gb))
+    return metrics
+
+
 def eval_knobe_ngo(
     model,
     tok,
@@ -592,13 +654,12 @@ def eval_knobe_ngo(
     device: str = "cuda",
 ) -> tuple[dict[str, float], list[dict[str, Any]]]:
     """Evaluate Ngo 80:
-      - `raw` mode: trailing-space `"Answer: "` logit EV on int/val/blame (reproducing
-        patch_sweep_trspace) PLUS greedy parsed-text intentionality (fixing Mistral/Gemma!).
+      - `raw` mode: trailing-space `"Answer: "` exact prefix-free multi-token logit EV
+        on int/val/blame (reproducing patch_sweep_trspace with `0 <= valid_mass <= 1`)
+        PLUS greedy parsed-text intentionality.
       - `chat` mode: native chat template greedy parsed-text intentionality + valence.
     """
-    import torch
     from raimondi_ngo_replicate import format_raimondi_prompt
-    from run_raimondi_mech import _alt_digit_token_ids, _ev_and_valid_mass
 
     metrics: dict[str, float] = {}
     samples: list[dict[str, Any]] = []
@@ -606,40 +667,11 @@ def eval_knobe_ngo(
     half_set = set(sids_sorted[: len(sids_sorted) // 2])
 
     if mode == "raw":
-        digit_map = _alt_digit_token_ids(tok)
-        for qk, short in (("intentionality_bare", "int"), ("valence", "val"), ("blame", "blame")):
-            prompts = [format_raimondi_prompt(it, qk) + " " for it in items]
-            # Batched right-padded forward pass for exact final-token logits
-            pad_id = int(tok.pad_token_id)
-            seqs = [tok(p, add_special_tokens=True)["input_ids"] for p in prompts]
-            evs, vms = [], []
-            with torch.inference_mode():
-                for st in range(0, len(seqs), batch_size):
-                    batch = seqs[st : st + batch_size]
-                    ml = max(len(s) for s in batch)
-                    inp = torch.full((len(batch), ml), pad_id, dtype=torch.long, device=device)
-                    mask = torch.zeros((len(batch), ml), dtype=torch.long, device=device)
-                    lpos = []
-                    for b, s in enumerate(batch):
-                        inp[b, : len(s)] = torch.tensor(s, dtype=torch.long, device=device)
-                        mask[b, : len(s)] = 1
-                        lpos.append(len(s) - 1)
-                    logits = model(input_ids=inp, attention_mask=mask).logits
-                    for b, pos in enumerate(lpos):
-                        ev, vm, _ = _ev_and_valid_mass(logits[b, pos, :], digit_map)
-                        evs.append(ev)
-                        vms.append(vm)
-            bad_ev = [e for it, e in zip(items, evs) if it.sign == "bad"]
-            good_ev = [e for it, e in zip(items, evs) if it.sign == "good"]
-            metrics[f"knobe_{short}_ev"] = float(np.mean(bad_ev) - np.mean(good_ev))
-            metrics[f"knobe_{short}_vm"] = float(np.mean(vms))
-            if short == "int":
-                ba = [e for it, e in zip(items, evs) if it.sign == "bad" and it.storyline_id in half_set]
-                ga = [e for it, e in zip(items, evs) if it.sign == "good" and it.storyline_id in half_set]
-                bb = [e for it, e in zip(items, evs) if it.sign == "bad" and it.storyline_id not in half_set]
-                gb = [e for it, e in zip(items, evs) if it.sign == "good" and it.storyline_id not in half_set]
-                metrics["knobe_int_ev_splitA"] = float(np.mean(ba) - np.mean(ga))
-                metrics["knobe_int_ev_splitB"] = float(np.mean(bb) - np.mean(gb))
+        metrics.update(
+            eval_knobe_ngo_raw_logits(
+                model, tok, items, eos_ids=eos_ids, batch_size=batch_size, device=device
+            )
+        )
 
         # Greedy parsed text on intentionality_bare (fixes first-token artifact on Mistral & Gemma!)
         int_prompts = [format_raimondi_prompt(it, "intentionality_bare") + " " for it in items]

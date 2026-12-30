@@ -15,3 +15,7 @@ __pycache__/
 
 # OS cruft
 .DS_Store
+
+# Durable research run logs and local scratch runs
+runs/
+

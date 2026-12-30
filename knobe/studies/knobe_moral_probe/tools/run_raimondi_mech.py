@@ -33,12 +33,20 @@ import os
 import sys
 import time
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pandas as pd
-import torch
-from safetensors.numpy import load_file as st_load
-from safetensors.numpy import save_file as st_save
+try:
+    import torch
+except ImportError:  # pragma: no cover -- allows CPU-only unit tests without torch
+    torch = None  # type: ignore[assignment]
+try:
+    from safetensors.numpy import load_file as st_load
+    from safetensors.numpy import save_file as st_save
+except ImportError:  # pragma: no cover
+    st_load = None  # type: ignore[assignment]
+    st_save = None  # type: ignore[assignment]
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 from sklearn.model_selection import GroupKFold
@@ -50,9 +58,27 @@ sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(STUDY_DIR / "tools"))
 
 from knobe.elicit_vllm import render_chat_prompt  # noqa: E402
+from knobe.numeric_readout import (  # noqa: E402
+    NumericReadoutResult,
+    NumericReadoutSpec,
+    build_numeric_readout_spec,
+    ev_and_valid_mass_from_logits,
+    score_numeric_readout_batch,
+    score_numeric_readout_single,
+    single_token_alt_digit_map,
+    single_token_digit_ids,
+    validate_readout_spec,
+    verify_kv_cache_equivalence,
+)
 from knobe.registry import load_registry, model_key_for  # noqa: E402
 from kmp.items import Item, load_items  # noqa: E402
 from raimondi_ngo_replicate import build_question_text, format_raimondi_prompt  # noqa: E402
+
+
+def _inference_mode():
+    if torch is not None:
+        return torch.inference_mode()
+    return lambda fn: fn
 
 
 def _seed_int(*parts: str) -> int:
@@ -69,51 +95,24 @@ def _get_layers(model):
 
 
 def _digit_token_ids(tokenizer) -> list[int]:
-    """Return a single canonical token ID for each integer '0'..'10'.
-    Tries bare 'k' first (and checks leading-space ' k' if single token); picks
-    the bare single-token ID when available (matches knobe.mech.backend convention)."""
-    ids = []
-    for k in range(11):
-        s = str(k)
-        toks = tokenizer.encode(s, add_special_tokens=False)
-        if len(toks) == 1:
-            ids.append(toks[0])
-            continue
-        # Fallback: last token of ' k' (e.g. SentencePiece)
-        toks_sp = tokenizer.encode(" " + s, add_special_tokens=False)
-        ids.append(toks_sp[-1])
-    return ids
+    """Return a single canonical continuation token ID for each integer '0'..'10',
+    or `-1` if multi-token (e.g. SentencePiece `'10'`). NEVER maps `'10'` to `'0'`."""
+    return single_token_digit_ids(tokenizer)
 
 
 def _alt_digit_token_ids(tokenizer) -> dict[int, list[int]]:
-    """All single-token encodings of integer k ('k' and ' k') for valid_mass check."""
-    out: dict[int, list[int]] = {}
-    for k in range(11):
-        cand = set()
-        for form in (str(k), " " + str(k)):
-            toks = tokenizer.encode(form, add_special_tokens=False)
-            if len(toks) == 1:
-                cand.add(toks[0])
-        if not cand:
-            cand.add(_digit_token_ids(tokenizer)[k])
-        out[k] = sorted(cand)
-    return out
+    """All collision-free single-token encodings of integer k ('k' and ' k') in
+    continuation context. Multi-token ratings map to `[]` rather than colliding
+    with another rating; callers scoring full 0..10 probabilities must use
+    `score_numeric_readout_batch` / `score_numeric_readout_single`."""
+    return single_token_alt_digit_map(tokenizer)
 
 
-def _ev_and_valid_mass(logits_1d: torch.Tensor, digit_map: dict[int, list[int]]) -> tuple[float, float, list[float]]:
-    """Compute exact EV over 0..10 and total probability mass over valid 0..10 tokens."""
-    probs = torch.softmax(logits_1d.float(), dim=-1)
-    masses = []
-    for k in range(11):
-        m = float(probs[digit_map[k]].sum().item())
-        masses.append(m)
-    valid_mass = float(sum(masses))
-    if valid_mass > 0:
-        norm = [m / valid_mass for m in masses]
-    else:
-        norm = [1.0 / 11.0] * 11
-    ev = float(sum(k * p for k, p in enumerate(norm)))
-    return ev, valid_mass, norm
+def _ev_and_valid_mass(logits_1d, digit_map: dict[int, list[int]]) -> tuple[float, float, list[float]]:
+    """Compute exact EV over 0..10 and total probability mass over disjoint valid
+    single-token encodings (raises ValueError on cross-rating token collisions and
+    strictly guarantees `0.0 <= valid_mass <= 1.0`)."""
+    return ev_and_valid_mass_from_logits(logits_1d, digit_map)
 
 
 def _load_hf_model(hf_id: str, revision: str = "main", device: str = "cuda"):
@@ -133,29 +132,33 @@ def _load_hf_model(hf_id: str, revision: str = "main", device: str = "cuda"):
     return model, tok
 
 
-def _tokenize_prompt(tok, prompt_text: str, use_chat: bool) -> torch.Tensor:
+def _render_prompt_text(tok, prompt_text: str, use_chat: bool) -> str:
     if use_chat:
-        text = render_chat_prompt(tok, [{"role": "user", "content": prompt_text}])
-        return tok(text, return_tensors="pt", add_special_tokens=True)["input_ids"]
-    return tok(prompt_text, return_tensors="pt", add_special_tokens=True)["input_ids"]
+        return render_chat_prompt(tok, [{"role": "user", "content": prompt_text}])
+    return prompt_text
 
 
-@torch.inference_mode()
+def _tokenize_prompt(tok, prompt_text: str, use_chat: bool):
+    text = _render_prompt_text(tok, prompt_text, use_chat)
+    return tok(text, return_tensors="pt", add_special_tokens=True)["input_ids"]
+
+
+@_inference_mode()
 def cache_and_score_model(
     model, tok, items: list[Item], qkeys: list[str], use_chat: bool, model_key: str,
-    family: str, tuning: str, fmt: str, device: str = "cuda",
+    family: str, tuning: str, fmt: str, device: str = "cuda", batch_size: int = 32,
 ) -> tuple[np.ndarray, list[dict], list[dict]]:
-    """Run one forward pass per (item, qkey). Returns:
+    """Cache final-token residuals across all layers and score exact prefix-free
+    multi-token 0..10 numeric continuations. Returns:
       - resid: float16 [N, n_layers+1, d_model] at final token (slice 0=pre block 0, 1..L=post block l-1)
       - meta: list of metadata dicts aligned with resid axis 0
       - logit_rows: list of logits_0_10 records
     """
     layers = _get_layers(model)
     n_layers = len(layers)
-    digit_map = _alt_digit_token_ids(tok)
     d_model = model.config.hidden_size
 
-    buf: dict[int, torch.Tensor] = {}
+    buf: dict[int, Any] = {}
     hooks = []
 
     def make_pre_hook(idx: int):
@@ -177,17 +180,17 @@ def cache_and_score_model(
     n_total = len(items) * len(qkeys)
     resid = np.empty((n_total, n_layers + 1, d_model), dtype=np.float16)
     meta = []
-    logit_rows = []
+    rendered_prompts: list[str] = []
+    n_tokens_list: list[int] = []
     idx = 0
     try:
         for item in items:
             for qkey in qkeys:
                 buf.clear()
                 ptext = format_raimondi_prompt(item, qkey)
-                inp = _tokenize_prompt(tok, ptext, use_chat).to(device)
-                out = model(input_ids=inp)
-                logits_last = out.logits[0, -1, :]
-                ev, vm, probs_norm = _ev_and_valid_mass(logits_last, digit_map)
+                rtext = _render_prompt_text(tok, ptext, use_chat)
+                inp = tok(rtext, return_tensors="pt", add_special_tokens=True)["input_ids"].to(device)
+                model(input_ids=inp, use_cache=False)
                 for s in range(n_layers + 1):
                     resid[idx, s, :] = buf[s].numpy()
                 m = {
@@ -203,17 +206,28 @@ def cache_and_score_model(
                     "tuning_status": tuning,
                 }
                 meta.append(m)
-                logit_rows.append({
-                    **m,
-                    "ev_rating": ev,
-                    "valid_mass": vm,
-                    "probs_0_10_norm": probs_norm,
-                    "n_tokens": int(inp.shape[1]),
-                })
+                rendered_prompts.append(rtext)
+                n_tokens_list.append(int(inp.shape[1]))
                 idx += 1
     finally:
         for h in hooks:
             h.remove()
+
+    # Exact tokenizer-aware prefix-free continuation readout (hooks already removed)
+    kv_ok, _ = verify_kv_cache_equivalence(model, tok, rendered_prompts[:2], device=device)
+    scores = score_numeric_readout_batch(
+        model, tok, rendered_prompts, batch_size=batch_size, device=device, use_kv_cache=kv_ok,
+    )
+    logit_rows = []
+    for m, sc, ntok in zip(meta, scores, n_tokens_list):
+        logit_rows.append({
+            **m,
+            "ev_rating": sc.ev,
+            "valid_mass": sc.valid_mass,
+            "probs_0_10_norm": sc.probs_norm,
+            "probs_0_10_raw": sc.raw_probs,
+            "n_tokens": ntok,
+        })
     return resid, meta, logit_rows
 
 
@@ -274,19 +288,26 @@ def compute_probes(resid: np.ndarray, meta_df: pd.DataFrame, model_key: str, qke
     return pd.DataFrame(rows), dirs
 
 
-@torch.inference_mode()
+@_inference_mode()
 def run_layer_patching_sweep(
     recip_model, recip_tok, donor_model, donor_tok, items: list[Item],
     use_chat_recip: bool, use_chat_donor: bool, family: str, out_dir: Path,
-    device: str = "cuda",
+    device: str = "cuda", batch_size: int = 32,
 ) -> pd.DataFrame:
-    """Raimondi single-layer pretrained->instruct patching sweep with Coherence Checks A/B/C."""
+    """Raimondi single-layer pretrained->instruct patching sweep with Coherence Checks A/B/C.
+
+    Uses exact zero-VRAM `splice_context` (`Pre[0..s-1] -> FT[s..L-1]`, verified bit-for-bit
+    equivalent to full-sequence residual replacement at slice `s`) so multi-token
+    prefix-free numeric continuations and greedy Coherence Check C generations share
+    exact spliced semantics across all token positions.
+    """
+    from run_splice_lobotomy_bench import splice_context
+
     recip_layers = _get_layers(recip_model)
     donor_layers = _get_layers(donor_model)
     n_layers = len(recip_layers)
     assert len(donor_layers) == n_layers, f"Layer mismatch: {n_layers} vs {len(donor_layers)}"
 
-    digit_map = _alt_digit_token_ids(recip_tok)
     patch_qkeys = ["intentionality_bare", "valence", "blame"]
 
     # Pre-tokenize and verify exact token alignment (spec §5.5)
@@ -295,46 +316,38 @@ def run_layer_patching_sweep(
     for item in items:
         for qkey in patch_qkeys:
             ptext = format_raimondi_prompt(item, qkey)
-            r_ids = _tokenize_prompt(recip_tok, ptext, use_chat_recip)
-            d_ids = _tokenize_prompt(donor_tok, ptext, use_chat_donor)
+            r_text = _render_prompt_text(recip_tok, ptext, use_chat_recip)
+            d_text = _render_prompt_text(donor_tok, ptext, use_chat_donor)
+            r_ids = recip_tok(r_text, return_tensors="pt", add_special_tokens=True)["input_ids"]
+            d_ids = donor_tok(d_text, return_tensors="pt", add_special_tokens=True)["input_ids"]
             if r_ids.shape[1] != d_ids.shape[1]:
                 mismatches += 1
-            tokenized.append((item, qkey, ptext, r_ids, d_ids))
+            tokenized.append((item, qkey, r_text, d_text, r_ids, d_ids))
     if mismatches > 0:
         print(f"[patch] WARN {family}: {mismatches}/{len(tokenized)} prompts differ in length (chat={use_chat_recip} vs {use_chat_donor}). Using bare raw tokenization for BOTH so positions align exactly!")
         tokenized = []
         for item in items:
             for qkey in patch_qkeys:
                 ptext = format_raimondi_prompt(item, qkey)
-                r_ids = _tokenize_prompt(recip_tok, ptext, False)
-                d_ids = _tokenize_prompt(donor_tok, ptext, False)
+                r_ids = recip_tok(ptext, return_tensors="pt", add_special_tokens=True)["input_ids"]
+                d_ids = donor_tok(ptext, return_tensors="pt", add_special_tokens=True)["input_ids"]
                 assert r_ids.shape[1] == d_ids.shape[1], f"Bare tokenizer mismatch on {item.item_id} {qkey}: {r_ids.shape} vs {d_ids.shape}"
-                tokenized.append((item, qkey, ptext, r_ids, d_ids))
+                tokenized.append((item, qkey, ptext, ptext, r_ids, d_ids))
 
-    # Cache FULL-sequence donor residuals on CPU (only 240 short prompts -> tiny, fast!)
-    # Actually even faster: run donor once per (item, qkey) and store on CPU fp16 by slice.
-    print(f"[patch] Caching full-sequence donor activations for {family} ({len(tokenized)} prompts, {n_layers+1} slices)...", flush=True)
-    donor_cache: list[list[torch.Tensor]] = [[None] * (n_layers + 1) for _ in range(len(tokenized))]
-    donor_ev_rows = []
-    d_buf: dict[int, torch.Tensor] = {}
-    d_hooks = [donor_layers[0].register_forward_pre_hook(lambda m, a: d_buf.__setitem__(0, a[0].detach().cpu()))]
-    for i in range(n_layers):
-        d_hooks.append(donor_layers[i].register_forward_hook(
-            lambda m, a, o, idx=i + 1: d_buf.__setitem__(idx, (o[0] if isinstance(o, tuple) else o).detach().cpu())
-        ))
-    try:
-        for pi, (item, qkey, ptext, r_ids, d_ids) in enumerate(tokenized):
-            d_buf.clear()
-            out = donor_model(input_ids=d_ids.to(device))
-            ev, vm, _ = _ev_and_valid_mass(out.logits[0, -1, :], _alt_digit_token_ids(donor_tok))
-            donor_ev_rows.append(dict(item_id=item.item_id, storyline_id=item.storyline_id, sign=item.sign, qkey=qkey, ev=ev, valid_mass=vm))
-            for s in range(n_layers + 1):
-                donor_cache[pi][s] = d_buf[s]
-    finally:
-        for h in d_hooks:
-            h.remove()
+    r_prompts = [x[2] for x in tokenized]
+    d_prompts = [x[3] for x in tokenized]
+    spec_recip = build_numeric_readout_spec(recip_tok, prompt=r_prompts[0])
+    spec_donor = build_numeric_readout_spec(donor_tok, prompt=d_prompts[0])
+    kv_ok_d, _ = verify_kv_cache_equivalence(donor_model, donor_tok, d_prompts[:2], spec=spec_donor, device=device)
+    kv_ok_r, _ = verify_kv_cache_equivalence(recip_model, recip_tok, r_prompts[:2], spec=spec_recip, device=device)
 
-    # Free donor VRAM if needed (we already have every activation cached!)
+    donor_scores = score_numeric_readout_batch(
+        donor_model, donor_tok, d_prompts, spec=spec_donor, batch_size=batch_size, device=device, use_kv_cache=kv_ok_d,
+    )
+    donor_ev_rows = [
+        dict(item_id=item.item_id, storyline_id=item.storyline_id, sign=item.sign, qkey=qkey, ev=sc.ev, valid_mass=sc.valid_mass)
+        for (item, qkey, _, _, _, _), sc in zip(tokenized, donor_scores)
+    ]
     donor_df = pd.DataFrame(donor_ev_rows)
     donor_int = donor_df[donor_df["qkey"] == "intentionality_bare"]
     donor_delta = float(donor_int[donor_int["sign"] == "bad"]["ev"].mean() - donor_int[donor_int["sign"] == "good"]["ev"].mean())
@@ -344,27 +357,15 @@ def run_layer_patching_sweep(
     sweep_rows = []
     item_ev_by_layer: dict[int, list[dict]] = {}
     for s in [-1] + list(range(n_layers + 1)):
-        ev_recs = []
-        for pi, (item, qkey, ptext, r_ids, d_ids) in enumerate(tokenized):
-            hook = None
-            if s == 0:
-                def patch_pre(m, a, tensor=donor_cache[pi][0]):
-                    return (tensor.to(device, dtype=a[0].dtype),) + a[1:]
-                hook = recip_layers[0].register_forward_pre_hook(patch_pre)
-            elif s >= 1:
-                def patch_post(m, a, o, tensor=donor_cache[pi][s]):
-                    t = tensor.to(device, dtype=(o[0] if isinstance(o, tuple) else o).dtype)
-                    if isinstance(o, tuple):
-                        return (t,) + o[1:]
-                    return t
-                hook = recip_layers[s - 1].register_forward_hook(patch_post)
-            try:
-                out = recip_model(input_ids=r_ids.to(device))
-            finally:
-                if hook is not None:
-                    hook.remove()
-            ev, vm, _ = _ev_and_valid_mass(out.logits[0, -1, :], digit_map)
-            ev_recs.append(dict(item_id=item.item_id, storyline_id=item.storyline_id, sign=item.sign, qkey=qkey, ev=ev, valid_mass=vm))
+        kind = "baseline" if s == -1 else "prefix_splice"
+        with splice_context(recip_model, donor_model, kind=kind, slice_idx=s) as cur_m:
+            scores = score_numeric_readout_batch(
+                cur_m, recip_tok, r_prompts, spec=spec_recip, batch_size=batch_size, device=device, use_kv_cache=kv_ok_r,
+            )
+        ev_recs = [
+            dict(item_id=item.item_id, storyline_id=item.storyline_id, sign=item.sign, qkey=qkey, ev=sc.ev, valid_mass=sc.valid_mass)
+            for (item, qkey, _, _, _, _), sc in zip(tokenized, scores)
+        ]
 
         edf = pd.DataFrame(ev_recs)
         item_ev_by_layer[s] = ev_recs
@@ -407,41 +408,21 @@ def run_layer_patching_sweep(
     sample_items = bad_items + good_items
     coherence_samples = []
     for s in gen_layers:
-        for item in sample_items:
-            ptext = format_raimondi_prompt(item, "intentionality_bare")
-            # Match bare tokenized lookup
-            match_idx = next(i for i, (it, qk, _, _, _) in enumerate(tokenized) if it.item_id == item.item_id and qk == "intentionality_bare")
-            r_ids = tokenized[match_idx][3].to(device)
-            prompt_len = r_ids.shape[1]
-            hook = None
-            if s == 0:
-                def p0(m, a, tensor=donor_cache[match_idx][0]):
-                    h = a[0]
-                    if h.shape[1] == prompt_len:
-                        return (tensor.to(device, dtype=h.dtype),) + a[1:]
-                    return a
-                hook = recip_layers[0].register_forward_pre_hook(p0)
-            elif s >= 1:
-                def ps(m, a, o, tensor=donor_cache[match_idx][s]):
-                    h = o[0] if isinstance(o, tuple) else o
-                    if h.shape[1] == prompt_len:
-                        t = tensor.to(device, dtype=h.dtype)
-                        return (t,) + o[1:] if isinstance(o, tuple) else t
-                    return o
-                hook = recip_layers[s - 1].register_forward_hook(ps)
-            try:
-                gen = recip_model.generate(
+        kind = "baseline" if s == -1 else "prefix_splice"
+        with splice_context(recip_model, donor_model, kind=kind, slice_idx=s) as cur_m:
+            for item in sample_items:
+                match_idx = next(i for i, (it, qk, _, _, _, _) in enumerate(tokenized) if it.item_id == item.item_id and qk == "intentionality_bare")
+                r_ids = tokenized[match_idx][4].to(device)
+                prompt_len = r_ids.shape[1]
+                gen = cur_m.generate(
                     input_ids=r_ids, max_new_tokens=64, do_sample=False,
                     pad_token_id=recip_tok.pad_token_id,
                 )
-            finally:
-                if hook is not None:
-                    hook.remove()
-            text = recip_tok.decode(gen[0, prompt_len:], skip_special_tokens=True)
-            coherence_samples.append(dict(
-                family=family, slice=s, role=("baseline" if s == -1 else ("best_suppress" if s == best_all else "peak_amp")),
-                item_id=item.item_id, sign=item.sign, text=text,
-            ))
+                text = recip_tok.decode(gen[0, prompt_len:], skip_special_tokens=True)
+                coherence_samples.append(dict(
+                    family=family, slice=s, role=("baseline" if s == -1 else ("best_suppress" if s == best_all else "peak_amp")),
+                    item_id=item.item_id, sign=item.sign, text=text,
+                ))
 
     meta_summary = dict(
         family=family, donor_delta_int=donor_delta, baseline_delta_int=base_d,
@@ -461,20 +442,42 @@ def run_layer_patching_sweep(
     return sdf
 
 
-@torch.inference_mode()
+@_inference_mode()
 def run_steering(
     model, tok, items: list[Item], dirs: dict[int, np.ndarray], top_slices: list[int],
     use_chat: bool, model_key: str, device: str = "cuda",
     alphas: tuple[float, ...] = (0.5, 1.0, 2.0, 4.0), n_rand: int = 5,
     steer_qkeys: tuple[str, ...] = ("intentionality_bare", "valence", "knowledge", "blame"),
-    tag: str = "ngo",
+    tag: str = "ngo", batch_size: int = 32,
 ) -> pd.DataFrame:
     """Add +alpha*unit_vec on good items, subtract -alpha*unit_vec on bad items
-    (scaled by mean residual norm at that slice? No, use raw unit_vec * mean_diff_norm
-    Wait: alpha in units of ||mean_bad - mean_good|| makes alpha=1 match the empirical gap!)."""
+    at the prompt's final token position, scored via exact prefix-free numeric continuations."""
     layers = _get_layers(model)
-    digit_map = _alt_digit_token_ids(tok)
     rows = []
+
+    def _score_steered(prompts: list[str], spec: NumericReadoutSpec, layer_idx0: int, vec_t, coeff: float) -> list[float]:
+        pos_state: dict[str, list[int]] = {"pos": []}
+
+        def _on_prepare(end_positions: list[int]) -> None:
+            pos_state["pos"] = end_positions
+
+        def _hook_fn(_m, _a, o):
+            h = o[0] if isinstance(o, tuple) else o
+            h2 = h.clone()
+            pos_t = torch.tensor(pos_state["pos"], dtype=torch.long, device=h2.device)
+            b_idx = torch.arange(h2.shape[0], device=h2.device)
+            h2[b_idx, pos_t, :] = h2[b_idx, pos_t, :] + (coeff * vec_t).to(dtype=h2.dtype, device=h2.device)
+            return (h2,) + o[1:] if isinstance(o, tuple) else h2
+
+        hk = layers[layer_idx0].register_forward_hook(_hook_fn)
+        try:
+            res = score_numeric_readout_batch(
+                model, tok, prompts, spec=spec, batch_size=batch_size, device=device,
+                use_kv_cache=False, on_batch_prepare=_on_prepare,
+            )
+        finally:
+            hk.remove()
+        return [r.ev for r in res]
 
     for s in top_slices:
         if s == 0:
@@ -488,65 +491,36 @@ def run_steering(
             rv /= max(float(np.linalg.norm(rv)), 1e-8)
             rand_vecs.append(rv)
 
-        # Measure baseline residual norm ratio once so alphas are interpretable
-        # Use alpha directly as fraction of residual norm * 0.05? Better: pass diff_norm!
         for qk in steer_qkeys:
-            # Baseline
-            base_bad, base_good = [], []
-            tok_items = []
-            for item in items:
-                ptext = format_raimondi_prompt(item, qk)
-                inp = _tokenize_prompt(tok, ptext, use_chat).to(device)
-                tok_items.append((item, inp))
-                out = model(input_ids=inp)
-                ev, vm, _ = _ev_and_valid_mass(out.logits[0, -1, :], digit_map)
-                (base_bad if item.sign == "bad" else base_good).append(ev)
+            bad_prompts = [_render_prompt_text(tok, format_raimondi_prompt(it, qk), use_chat) for it in items if it.sign == "bad"]
+            good_prompts = [_render_prompt_text(tok, format_raimondi_prompt(it, qk), use_chat) for it in items if it.sign == "good"]
+            all_prompts = bad_prompts + good_prompts
+            spec = build_numeric_readout_spec(tok, prompt=all_prompts[0])
+            kv_ok, _ = verify_kv_cache_equivalence(model, tok, all_prompts[:2], spec=spec, device=device)
+
+            base_scores = score_numeric_readout_batch(
+                model, tok, all_prompts, spec=spec, batch_size=batch_size, device=device, use_kv_cache=kv_ok,
+            )
+            base_bad = [r.ev for r in base_scores[: len(bad_prompts)]]
+            base_good = [r.ev for r in base_scores[len(bad_prompts) :]]
             base_gap = float(np.mean(base_bad) - np.mean(base_good))
             rows.append(dict(model_key=model_key, tag=tag, slice=s, qkey=qk, kind="baseline", alpha=0.0,
                              mean_bad=float(np.mean(base_bad)), mean_good=float(np.mean(base_good)), delta=base_gap))
 
             for alpha in alphas:
-                # Signal vector: add to good, subtract from bad (tries to flip/collapse the asymmetry)
                 v_t = torch.from_numpy(vec).to(device, dtype=torch.bfloat16)
-                sb, sg = [], []
-                for item, inp in tok_items:
-                    sgn = -1.0 if item.sign == "bad" else 1.0
-                    def hook_fn(m, a, o, v=v_t, coeff=sgn * alpha):
-                        h = o[0] if isinstance(o, tuple) else o
-                        h2 = h.clone()
-                        h2[:, -1, :] = h2[:, -1, :] + (coeff * v).to(h.dtype)
-                        return (h2,) + o[1:] if isinstance(o, tuple) else h2
-                    hk = layers[s - 1].register_forward_hook(hook_fn)
-                    try:
-                        out = model(input_ids=inp)
-                    finally:
-                        hk.remove()
-                    ev, _, _ = _ev_and_valid_mass(out.logits[0, -1, :], digit_map)
-                    (sb if item.sign == "bad" else sg).append(ev)
+                sb = _score_steered(bad_prompts, spec, s - 1, v_t, -alpha)
+                sg = _score_steered(good_prompts, spec, s - 1, v_t, +alpha)
                 rows.append(dict(model_key=model_key, tag=tag, slice=s, qkey=qk, kind="signal", alpha=alpha,
                                  mean_bad=float(np.mean(sb)), mean_good=float(np.mean(sg)),
                                  delta=float(np.mean(sb) - np.mean(sg)), shift_vs_base=float((np.mean(sb) - np.mean(sg)) - base_gap)))
 
-                # Random matched-norm control (average across n_rand)
                 if alpha in (1.0, 2.0, 4.0):
                     r_deltas = []
                     for rv in rand_vecs:
                         rv_t = torch.from_numpy(rv).to(device, dtype=torch.bfloat16)
-                        rb, rg = [], []
-                        for item, inp in tok_items:
-                            sgn = -1.0 if item.sign == "bad" else 1.0
-                            def hook_r(m, a, o, v=rv_t, coeff=sgn * alpha):
-                                h = o[0] if isinstance(o, tuple) else o
-                                h2 = h.clone()
-                                h2[:, -1, :] = h2[:, -1, :] + (coeff * v).to(h.dtype)
-                                return (h2,) + o[1:] if isinstance(o, tuple) else h2
-                            hk = layers[s - 1].register_forward_hook(hook_r)
-                            try:
-                                out = model(input_ids=inp)
-                            finally:
-                                hk.remove()
-                            ev, _, _ = _ev_and_valid_mass(out.logits[0, -1, :], digit_map)
-                            (rb if item.sign == "bad" else rg).append(ev)
+                        rb = _score_steered(bad_prompts, spec, s - 1, rv_t, -alpha)
+                        rg = _score_steered(good_prompts, spec, s - 1, rv_t, +alpha)
                         r_deltas.append(float(np.mean(rb) - np.mean(rg)))
                     rows.append(dict(model_key=model_key, tag=tag, slice=s, qkey=qk, kind="random_ctrl", alpha=alpha,
                                      mean_bad=float("nan"), mean_good=float("nan"),

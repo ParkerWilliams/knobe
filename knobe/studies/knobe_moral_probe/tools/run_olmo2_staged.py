@@ -26,7 +26,9 @@ Measurements:
 
 Reuses existing pipeline code (CLAUDE.md §7):
   - `run_splice_lobotomy_bench.py` (`splice_context`, `verify_splice_matches_hook`,
-    `load_benchmark_datasets`, all `eval_*` functions, `_batch_generate`, `_next_token_logprobs`)
+    `load_benchmark_datasets`, all `eval_*` functions — including `eval_knobe_ngo`
+    backed by `knobe.numeric_readout`'s tokenizer-aware prefix-free 0..10 continuation
+    scorer — `_batch_generate`, `_next_token_logprobs`)
   - `splice_bench_verifiers.py` (`compute_specificity_summary`, `normalized_retention`)
 
 Launch commands (80 GB+ GPU, e.g., RunPod H100/H200 SXM):

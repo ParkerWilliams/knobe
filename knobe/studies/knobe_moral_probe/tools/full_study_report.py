@@ -712,6 +712,17 @@ def section_mech(data: dict) -> str:
         [("baseline", "Baseline Instruct"), ("best_suppress", "Patched (L42)")],
     )
 
+    ro_has_vm_overflow = bool((ro["valid_mass_mean"].astype(float) > 1.0).any())
+    ro_vm_note_html = (
+        '<p class="note">*On SentencePiece tokenizers (<code>mistral</code>, <code>gemma</code>), <code>\'10\'</code> splits into <code>\'1\'+\'0\'</code>; '
+        'our fallback counts the trailing <code>\'0\'</code> token for both <code>k=0</code> and <code>k=10</code>, inflating <code>valid_mass</code> '
+        'above 1.0 when <code>\'0\'</code> carries high mass. <code>llama-3.1-8b</code> has single tokens for <code>0..10</code>, so its '
+        '<code>valid_mass = 0.926</code> is exact.</p>'
+        if ro_has_vm_overflow
+        else '<p class="note">Numeric-logit readouts use tokenizer-aware, strictly prefix-free multi-token <code>0..10</code> continuations '
+        '(<code>knobe.numeric_readout</code>), guaranteeing <code>0.0 &lt;= valid_mass &lt;= 1.0</code> across Llama, Mistral, and Gemma.</p>'
+    )
+
     bare_l = data["patch_sum_bare"]["llama-3.1-8b"]
     bare_m = data["patch_sum_bare"]["mistral-7b-v0.1"]
 
@@ -758,10 +769,7 @@ def section_mech(data: dict) -> str:
       <tbody>{"".join(ro_rows)}</tbody>
     </table>
   </div>
-  <p class="note">*On SentencePiece tokenizers (<code>mistral</code>, <code>gemma</code>), <code>'10'</code> splits into <code>'1'+'0'</code>;
-  our fallback counts the trailing <code>'0'</code> token for both <code>k=0</code> and <code>k=10</code>, inflating <code>valid_mass</code>
-  above 1.0 when <code>'0'</code> carries high mass. <code>llama-3.1-8b</code> has single tokens for <code>0..10</code>, so its
-  <code>valid_mass = 0.926</code> is exact.</p>
+  {ro_vm_note_html}
 
   <h3>Coherence Check C: Verbatim Patched Generations (CEO &amp; Environment)</h3>
   {llama_coh}

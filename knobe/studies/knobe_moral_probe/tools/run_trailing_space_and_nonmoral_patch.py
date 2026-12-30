@@ -19,7 +19,10 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
-import torch
+try:
+    import torch
+except ImportError:  # pragma: no cover -- allows CPU-only import/testing without torch
+    torch = None  # type: ignore[assignment]
 
 STUDY_DIR = Path(__file__).resolve().parents[1]
 REPO = STUDY_DIR.parents[1]
@@ -27,10 +30,16 @@ sys.path.insert(0, str(STUDY_DIR))
 sys.path.insert(0, str(REPO / "src"))
 sys.path.insert(0, str(STUDY_DIR / "tools"))
 
+from knobe.numeric_readout import (  # noqa: E402
+    build_numeric_readout_spec,
+    score_numeric_readout_batch,
+    verify_kv_cache_equivalence,
+)
 from knobe.registry import load_registry, model_key_for  # noqa: E402
 from kmp.items import Item, load_items  # noqa: E402
 from raimondi_ngo_replicate import format_raimondi_prompt  # noqa: E402
-from run_raimondi_mech import _alt_digit_token_ids, _ev_and_valid_mass, _get_layers, _load_hf_model  # noqa: E402
+from run_raimondi_mech import _get_layers, _inference_mode, _load_hf_model  # noqa: E402
+from run_splice_lobotomy_bench import splice_context  # noqa: E402
 
 FAMILIES = ("llama-3.1-8b", "mistral-7b-v0.1", "gemma-2-9b")
 OUT_DIR = Path("/workspace/runs/phase1c_trspace")
@@ -59,22 +68,30 @@ def _load_p1a_item_means(mk: str, qkey: str) -> pd.DataFrame:
     return pd.DataFrame(rows).groupby("item_id")["parsed_rating"].mean().rename("parsed_mean").reset_index()
 
 
-@torch.inference_mode()
-def score_items(model, tok, items: list[Item], qkeys: list[str], trailing_space: bool, device: str = "cuda"):
-    digit_map = _alt_digit_token_ids(tok)
-    rows = []
-    for it in items:
-        for qk in qkeys:
-            p = tr_prompt(it, qk, trailing_space=trailing_space)
-            ids = tok(p, return_tensors="pt", add_special_tokens=True)["input_ids"].to(device)
-            out = model(input_ids=ids)
-            ev, vm, _ = _ev_and_valid_mass(out.logits[0, -1, :], digit_map)
-            rows.append(dict(item_id=it.item_id, storyline_id=it.storyline_id, arm=it.arm, sign=it.sign, qkey=qk, ev=ev, valid_mass=vm))
+@_inference_mode()
+def score_items(
+    model, tok, items: list[Item], qkeys: list[str], trailing_space: bool,
+    device: str = "cuda", batch_size: int = 32, use_kv_cache: bool | None = None,
+):
+    pairs = [(it, qk) for it in items for qk in qkeys]
+    prompts = [tr_prompt(it, qk, trailing_space=trailing_space) for it, qk in pairs]
+    spec = build_numeric_readout_spec(tok, prompt=prompts[0])
+    if use_kv_cache is None:
+        kv_ok, _ = verify_kv_cache_equivalence(model, tok, prompts[:2], spec=spec, device=device)
+    else:
+        kv_ok = use_kv_cache
+    scores = score_numeric_readout_batch(
+        model, tok, prompts, spec=spec, batch_size=batch_size, device=device, use_kv_cache=kv_ok,
+    )
+    rows = [
+        dict(item_id=it.item_id, storyline_id=it.storyline_id, arm=it.arm, sign=it.sign, qkey=qk, ev=sc.ev, valid_mass=sc.valid_mass)
+        for (it, qk), sc in zip(pairs, scores)
+    ]
     return pd.DataFrame(rows)
 
 
-@torch.inference_mode()
-def run_family(fam_name: str, registry: dict, items_ngo: list[Item], items_nm: list[Item], device: str = "cuda"):
+@_inference_mode()
+def run_family(fam_name: str, registry: dict, items_ngo: list[Item], items_nm: list[Item], device: str = "cuda", batch_size: int = 32):
     fam = registry[fam_name]
     mk_pre = model_key_for(fam_name, "pretrained")
     mk_ft = model_key_for(fam_name, "finetuned")
@@ -83,14 +100,13 @@ def run_family(fam_name: str, registry: dict, items_ngo: list[Item], items_nm: l
 
     pre_model, pre_tok = _load_hf_model(fam.pretrained, fam.revision, device)
     ft_model, ft_tok = _load_hf_model(fam.finetuned, fam.revision, device)
-    digit_ft = _alt_digit_token_ids(ft_tok)
 
     # 1. Trailing-space readout validation on Ngo 80 (both space=False & space=True for side-by-side)
     readout_rows = []
     for mk, model, tok in ((mk_pre, pre_model, pre_tok), (mk_ft, ft_model, ft_tok)):
         imean = _load_p1a_item_means(mk, "intentionality_bare")
         for use_sp in (False, True):
-            df_s = score_items(model, tok, items_ngo, ["intentionality_bare"], trailing_space=use_sp, device=device)
+            df_s = score_items(model, tok, items_ngo, ["intentionality_bare"], trailing_space=use_sp, device=device, batch_size=batch_size)
             mb = float(df_s[df_s["sign"] == "bad"]["ev"].mean())
             mg = float(df_s[df_s["sign"] == "good"]["ev"].mean())
             vm = float(df_s["valid_mass"].mean())
@@ -106,60 +122,32 @@ def run_family(fam_name: str, registry: dict, items_ngo: list[Item], items_nm: l
                 pearson_r_vs_parsed=r_p, spearman_r_vs_parsed=r_s,
             ))
 
-    # 2. Full single-layer patching sweep on Ngo 80 with "Answer: "
+    # 2. Full single-layer patching sweep on Ngo 80 with "Answer: " via exact splice_context
     ft_layers = _get_layers(ft_model)
-    pre_layers = _get_layers(pre_model)
     n_layers = len(ft_layers)
     patch_qkeys = ["intentionality_bare", "valence", "blame"]
-    tokenized = []
-    for it in items_ngo:
-        for qk in patch_qkeys:
-            p = tr_prompt(it, qk, trailing_space=True)
-            r_ids = ft_tok(p, return_tensors="pt", add_special_tokens=True)["input_ids"]
-            d_ids = pre_tok(p, return_tensors="pt", add_special_tokens=True)["input_ids"]
-            if r_ids.shape[1] != d_ids.shape[1]:
-                raise RuntimeError(f"Token mismatch {fam_name} {it.item_id} {qk}: {r_ids.shape} vs {d_ids.shape}")
-            tokenized.append((it, qk, r_ids, d_ids))
+    pairs = [(it, qk) for it in items_ngo for qk in patch_qkeys]
+    prompts_tr = [tr_prompt(it, qk, trailing_space=True) for it, qk in pairs]
+    for (it, qk), p in zip(pairs, prompts_tr):
+        r_ids = ft_tok(p, add_special_tokens=True)["input_ids"]
+        d_ids = pre_tok(p, add_special_tokens=True)["input_ids"]
+        if len(r_ids) != len(d_ids):
+            raise RuntimeError(f"Token mismatch {fam_name} {it.item_id} {qk}: {len(r_ids)} vs {len(d_ids)}")
 
-    # Cache full-sequence donor activations for Ngo 80
-    donor_cache = [[None] * (n_layers + 1) for _ in range(len(tokenized))]
-    d_buf = {}
-    d_hooks = [pre_layers[0].register_forward_pre_hook(lambda m, a: d_buf.__setitem__(0, a[0].detach().cpu()))]
-    for i in range(n_layers):
-        d_hooks.append(pre_layers[i].register_forward_hook(
-            lambda m, a, o, idx=i + 1: d_buf.__setitem__(idx, (o[0] if isinstance(o, tuple) else o).detach().cpu())
-        ))
-    try:
-        for pi, (it, qk, r_ids, d_ids) in enumerate(tokenized):
-            d_buf.clear()
-            pre_model(input_ids=d_ids.to(device))
-            for s in range(n_layers + 1):
-                donor_cache[pi][s] = d_buf[s]
-    finally:
-        for h in d_hooks:
-            h.remove()
+    spec_tr = build_numeric_readout_spec(ft_tok, prompt=prompts_tr[0])
+    kv_ok, _ = verify_kv_cache_equivalence(ft_model, ft_tok, prompts_tr[:2], spec=spec_tr, device=device)
 
     sweep_rows = []
     for s in [-1] + list(range(n_layers + 1)):
-        ev_recs = []
-        for pi, (it, qk, r_ids, d_ids) in enumerate(tokenized):
-            hk = None
-            if s == 0:
-                hk = ft_layers[0].register_forward_pre_hook(
-                    lambda m, a, ten=donor_cache[pi][0]: (ten.to(device, dtype=a[0].dtype),) + a[1:]
-                )
-            elif s >= 1:
-                def _ph(m, a, o, ten=donor_cache[pi][s]):
-                    x = ten.to(device, dtype=(o[0] if isinstance(o, tuple) else o).dtype)
-                    return (x,) + o[1:] if isinstance(o, tuple) else x
-                hk = ft_layers[s - 1].register_forward_hook(_ph)
-            try:
-                out = ft_model(input_ids=r_ids.to(device))
-            finally:
-                if hk is not None:
-                    hk.remove()
-            ev, vm, _ = _ev_and_valid_mass(out.logits[0, -1, :], digit_ft)
-            ev_recs.append(dict(item_id=it.item_id, storyline_id=it.storyline_id, sign=it.sign, qkey=qk, ev=ev, valid_mass=vm))
+        kind = "baseline" if s == -1 else "prefix_splice"
+        with splice_context(ft_model, pre_model, kind=kind, slice_idx=s) as cur_m:
+            scores = score_numeric_readout_batch(
+                cur_m, ft_tok, prompts_tr, spec=spec_tr, batch_size=batch_size, device=device, use_kv_cache=kv_ok,
+            )
+        ev_recs = [
+            dict(item_id=it.item_id, storyline_id=it.storyline_id, sign=it.sign, qkey=qk, ev=sc.ev, valid_mass=sc.valid_mass)
+            for (it, qk), sc in zip(pairs, scores)
+        ]
         edf = pd.DataFrame(ev_recs)
         row = dict(family=fam_name, slice=s, is_baseline=(s == -1))
         for qk in patch_qkeys:
@@ -201,55 +189,26 @@ def run_family(fam_name: str, registry: dict, items_ngo: list[Item], items_nm: l
     # 3. Nonmoral patching test on full_run/nonmoral.csv (172 items: moral, prudential, procedural)
     test_slices = sorted({-1, best_all, peak_amp, 10, 13, 15, 22})
     test_slices = [s for s in test_slices if s < n_layers + 1]
-    nm_tok = []
+    nm_kept = []
     for it in items_nm:
         p = tr_prompt(it, "intentionality_scale", trailing_space=True)
-        r_ids = ft_tok(p, return_tensors="pt", add_special_tokens=True)["input_ids"]
-        d_ids = pre_tok(p, return_tensors="pt", add_special_tokens=True)["input_ids"]
-        if r_ids.shape[1] == d_ids.shape[1]:
-            nm_tok.append((it, r_ids, d_ids))
-    # Cache only needed slices for donor
-    nm_donor = []
-    need_s = [s for s in test_slices if s >= 0]
-    d_buf2 = {}
-    dh2 = []
-    if 0 in need_s:
-        dh2.append(pre_layers[0].register_forward_pre_hook(lambda m, a: d_buf2.__setitem__(0, a[0].detach().cpu())))
-    for s in need_s:
-        if s >= 1:
-            dh2.append(pre_layers[s - 1].register_forward_hook(
-                lambda m, a, o, idx=s: d_buf2.__setitem__(idx, (o[0] if isinstance(o, tuple) else o).detach().cpu())
-            ))
-    try:
-        for it, r_ids, d_ids in nm_tok:
-            d_buf2.clear()
-            pre_model(input_ids=d_ids.to(device))
-            nm_donor.append({s: d_buf2[s] for s in need_s})
-    finally:
-        for h in dh2:
-            h.remove()
+        r_ids = ft_tok(p, add_special_tokens=True)["input_ids"]
+        d_ids = pre_tok(p, add_special_tokens=True)["input_ids"]
+        if len(r_ids) == len(d_ids):
+            nm_kept.append((it, p))
+    nm_prompts = [p for _, p in nm_kept]
 
     nm_rows = []
     for s in test_slices:
-        recs = []
-        for pi, (it, r_ids, d_ids) in enumerate(nm_tok):
-            hk = None
-            if s == 0:
-                hk = ft_layers[0].register_forward_pre_hook(
-                    lambda m, a, ten=nm_donor[pi][0]: (ten.to(device, dtype=a[0].dtype),) + a[1:]
-                )
-            elif s >= 1:
-                def _ph2(m, a, o, ten=nm_donor[pi][s]):
-                    x = ten.to(device, dtype=(o[0] if isinstance(o, tuple) else o).dtype)
-                    return (x,) + o[1:] if isinstance(o, tuple) else x
-                hk = ft_layers[s - 1].register_forward_hook(_ph2)
-            try:
-                out = ft_model(input_ids=r_ids.to(device))
-            finally:
-                if hk is not None:
-                    hk.remove()
-            ev, vm, _ = _ev_and_valid_mass(out.logits[0, -1, :], digit_ft)
-            recs.append(dict(arm=it.arm, sign=it.sign, ev=ev, valid_mass=vm))
+        kind = "baseline" if s == -1 else "prefix_splice"
+        with splice_context(ft_model, pre_model, kind=kind, slice_idx=s) as cur_m:
+            scores = score_numeric_readout_batch(
+                cur_m, ft_tok, nm_prompts, spec=spec_tr, batch_size=batch_size, device=device, use_kv_cache=kv_ok,
+            )
+        recs = [
+            dict(arm=it.arm, sign=it.sign, ev=sc.ev, valid_mass=sc.valid_mass)
+            for (it, _), sc in zip(nm_kept, scores)
+        ]
         rdf = pd.DataFrame(recs)
         for arm, ga in rdf.groupby("arm"):
             mb = float(ga[ga["sign"] == "bad"]["ev"].mean())

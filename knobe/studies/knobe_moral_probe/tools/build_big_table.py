@@ -281,7 +281,10 @@ def build_master() -> pd.DataFrame:
                 f"| {_fmt(r['delta_ev'])} | {_fmt_u(r['valid_mass_mean'], 3)} | {_fmt_u(r['pearson_r_vs_parsed'], 3)} |"
             )
         lines.append("")
-        lines.append("*Note: SentencePiece models (`mistral`, `gemma`) split `'10'` into `'1'+'0'`; fallback `toks_sp[-1]` maps `k=10` to `'0'`, inflating `valid_mass` > 1.0 when `'0'` carries high mass. `llama-3.1-8b` uses single tokens for `0..10`, so its `valid_mass` is exact.*")
+        if float(ts_df["valid_mass_mean"].max()) > 1.0:
+            lines.append("*Note: SentencePiece models (`mistral`, `gemma`) split `'10'` into `'1'+'0'`; fallback `toks_sp[-1]` maps `k=10` to `'0'`, inflating `valid_mass` > 1.0 when `'0'` carries high mass. `llama-3.1-8b` uses single tokens for `0..10`, so its `valid_mass` is exact.*")
+        else:
+            lines.append("*Note: Numeric-logit readouts use tokenizer-aware, strictly prefix-free multi-token `0..10` continuations (`knobe.numeric_readout`), guaranteeing `0.0 <= valid_mass <= 1.0` across all BPE and SentencePiece checkpoints.*")
 
     nm_dfs = [
         _read_csv(OUT / "raimondi_replication" / "trspace" / f"nonmoral_patch_{fam}.csv")

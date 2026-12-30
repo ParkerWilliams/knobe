@@ -167,6 +167,8 @@ class FinalTokenPatchedModel:
     steps 1..T inherit the patched position `-1` through the KV cache without re-running `pre_model`).
     """
 
+    supports_kv_cache_readout = False
+
     def __init__(self, ft_model, pre_model, *, slice_idx: int):
         ft_bb = _get_backbone(ft_model)
         pre_bb = _get_backbone(pre_model)
@@ -179,9 +181,9 @@ class FinalTokenPatchedModel:
         self.config = getattr(ft_model, "config", None)
         self.generation_config = getattr(ft_model, "generation_config", None)
 
-    def _capture_donor_last(self, input_ids, attention_mask=None):
+    def _capture_donor_last(self, input_ids, attention_mask=None, patch_positions=None):
         """Run `pre_model` once on the prompt batch and capture `h_k` at each row's
-        final non-pad prompt token."""
+        specified `patch_positions` (or final non-pad prompt token when None)."""
         import torch
 
         pre_layer = _get_backbone(self.pre_model).layers[self.slice_idx - 1]
@@ -203,7 +205,9 @@ class FinalTokenPatchedModel:
 
         h_pre = cap["h"]  # [B, T, D]
         B, T, _ = h_pre.shape
-        if attention_mask is not None:
+        if patch_positions is not None:
+            last_pos = torch.tensor(list(patch_positions), dtype=torch.long, device=h_pre.device)
+        elif attention_mask is not None:
             # Find the last position where attention_mask == 1 (works for both left and right padding!)
             pos = torch.arange(T, device=attention_mask.device).unsqueeze(0).expand(B, T)
             last_pos = (pos * (attention_mask > 0).long()).max(dim=1).values
@@ -228,10 +232,14 @@ class FinalTokenPatchedModel:
 
         return _patch_hook
 
-    def __call__(self, *args, **kwargs):
+    def forward_with_patch_positions(self, *args, patch_positions=None, **kwargs):
+        """Forward pass patching `pre_model`'s residual strictly at `patch_positions`
+        (e.g. `prompt_len - 1` during teacher-forced multi-token numeric continuation scoring)."""
         input_ids = kwargs.get("input_ids", args[0] if args else None)
         attention_mask = kwargs.get("attention_mask", None)
-        donor_last, last_pos = self._capture_donor_last(input_ids, attention_mask)
+        donor_last, last_pos = self._capture_donor_last(
+            input_ids, attention_mask, patch_positions=patch_positions
+        )
         ft_layer = _get_backbone(self.ft_model).layers[self.slice_idx - 1]
         handle = ft_layer.register_forward_hook(
             self._make_prefill_patch_hook(donor_last, last_pos, expected_seq_len=int(input_ids.shape[1]))
@@ -240,6 +248,9 @@ class FinalTokenPatchedModel:
             return self.ft_model(*args, **kwargs)
         finally:
             handle.remove()
+
+    def __call__(self, *args, **kwargs):
+        return self.forward_with_patch_positions(*args, patch_positions=None, **kwargs)
 
     def generate(self, *args, **kwargs):
         input_ids = kwargs.get("input_ids", args[0] if args else None)

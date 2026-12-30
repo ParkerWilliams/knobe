@@ -738,29 +738,37 @@ class NnsightBackend:
 
 
 def _rating_token_ids(tokenizer) -> list[int]:  # pragma: no cover -- gpu-only
-    """Single-token ids for "0".."10". Where a rating is multi-token for a
-    tokenizer (commonly "10"), its id is recorded as -1 and its logprob
-    handled as a two-token continuation by the caller -- but for the debug
-    models used in the gpu smoke tests all eleven are single tokens; this is
-    flagged for the gpu tests to confirm per tokenizer (cf. elicit_vllm.py's
-    _log_tokenization_shape)."""
-    ids = []
-    for i in range(11):
-        enc = tokenizer.encode(str(i), add_special_tokens=False)
-        ids.append(enc[0] if len(enc) == 1 else -1)
-    return ids
+    """Collision-free single-token continuation IDs for "0".."10".
+    Uses in-context continuation encoding via `knobe.numeric_readout.single_token_digit_ids`
+    so SentencePiece `add_dummy_prefix=True` does not drop '0'..'9', and multi-token
+    ratings (such as SentencePiece '10') map to `-1` rather than colliding with '0'."""
+    from knobe.numeric_readout import single_token_digit_ids
+
+    return single_token_digit_ids(tokenizer)
 
 
 def _rating_logprobs_from_logits(logits, rating_token_ids: Sequence[int]) -> np.ndarray:  # pragma: no cover -- gpu-only
-    """Log-softmax over the full vocab, then gather the 11 rating tokens and
-    renormalise over just those (matching FakeBackend.logits_0_10's
-    semantics and parsing.expected_rating_from_logprobs' renormalisation)."""
+    """Log-softmax over the full vocab, then gather the 11 disjoint rating tokens and
+    renormalise over just those (matching FakeBackend.logits_0_10's semantics and
+    parsing.expected_rating_from_logprobs' renormalisation). Validates zero cross-rating
+    token ID collisions."""
+    seen: dict[int, int] = {}
+    for k, tid in enumerate(rating_token_ids):
+        if tid >= 0:
+            if tid in seen:
+                raise ValueError(
+                    f"Cross-rating token ID collision in rating_token_ids: token {tid} "
+                    f"mapped to both k={seen[tid]} and k={k}."
+                )
+            seen[tid] = k
     log_probs = torch.log_softmax(logits.float(), dim=-1)
     gathered = np.array(
         [log_probs[tid].item() if tid >= 0 else -np.inf for tid in rating_token_ids],
         dtype=np.float64,
     )
     m = np.max(gathered)
+    if not np.isfinite(m):
+        return np.full(11, -np.log(11.0), dtype=np.float64)
     logsumexp = m + np.log(np.sum(np.exp(gathered - m)))
     return gathered - logsumexp
 
